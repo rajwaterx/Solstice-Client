@@ -7,8 +7,6 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
-import net.minecraft.client.Camera;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
@@ -479,43 +477,46 @@ public class SolsticeClientClient implements ClientModInitializer {
             wasLeftDown = l; wasRightDown = r;
         });
 
-        WorldRenderEvents.AFTER_ENTITIES.register(ctx -> {
-            Minecraft mc = Minecraft.getInstance();
-            if (!entityHealthHud || mc.player == null || mc.level == null) return;
-            PoseStack ps = ctx.matrixStack();
-            Camera cam = ctx.camera();
-            if (ps == null) return;
-            double cx = cam.position().x, cy = cam.position().y, cz = cam.position().z;
-            for (net.minecraft.world.entity.Entity e : mc.level.entitiesForRendering()) {
-                if (!(e instanceof LivingEntity le) || le == mc.player || !le.isAlive() || le.isInvisible()) continue;
-                if (le.distanceToSqr(mc.player) > entityHeartRange * entityHeartRange) continue;
-                float pt = ctx.tickCounter().getGameTimeDeltaPartialTick(true);
-                double ex = Mth.lerp(pt, le.xo, le.getX()) - cx;
-                double ey = Mth.lerp(pt, le.yo, le.getY()) + le.getBbHeight() + entityHeartHeight - cy;
-                double ez = Mth.lerp(pt, le.zo, le.getZ()) - cz;
-                ps.pushPose();
-                ps.translate(ex, ey, ez);
-                ps.mulPose(cam.rotation());
-                float sc = 0.025f * entityHeartScale;
-                ps.scale(sc, -sc, sc);
-                int heartsMax = Math.min(10, Math.max(1, (int) Math.ceil(le.getMaxHealth() / 2.0f)));
-                int heartsNow = Math.max(0, (int) Math.ceil(le.getHealth() / 2.0f));
-                StringBuilder sb = new StringBuilder();
-                for (int i = 0; i < heartsMax; i++) sb.append(i < heartsNow ? "§c♥" : "§8♥");
-                if (showOtherPlayerTiers && le instanceof Player) sb.append(" §f[").append(otherPlayerTier).append("]");
-                String heartLine = sb.toString();
-                int w = mc.font.width(heartLine);
-                mc.font.drawInBatch(heartLine, -w / 2.0f, 0, 0xFFFFFFFF, true, ps.last().pose(), ctx.consumers(), net.minecraft.client.gui.Font.DisplayMode.NORMAL, 0x66000000, 15728880);
-                ps.popPose();
-            }
-        });
-
         HudRenderCallback.EVENT.register((g, tickCounter) -> {
             Minecraft mc = Minecraft.getInstance();
             if (mc.player == null || mc.options.hideGui) return;
             int sw = mc.getWindow().getGuiScaledWidth(), sh = mc.getWindow().getGuiScaledHeight();
             long now = System.currentTimeMillis();
             cleanOldClicks(leftClicks, now); cleanOldClicks(rightClicks, now);
+
+            if (entityHealthHud && mc.level != null) {
+                var cam = mc.gameRenderer.getMainCamera();
+                var camPos = cam.position();
+                float pt = tickCounter.getGameTimeDeltaPartialTick(true);
+                for (net.minecraft.world.entity.Entity e : mc.level.entitiesForRendering()) {
+                    if (!(e instanceof LivingEntity le) || le == mc.player || !le.isAlive() || le.isInvisible()) continue;
+                    double distSq = le.distanceToSqr(mc.player);
+                    if (distSq > entityHeartRange * entityHeartRange) continue;
+                    double wx = Mth.lerp(pt, le.xo, le.getX()) - camPos.x;
+                    double wy = Mth.lerp(pt, le.yo, le.getY()) + le.getBbHeight() + entityHeartHeight - camPos.y;
+                    double wz = Mth.lerp(pt, le.zo, le.getZ()) - camPos.z;
+                    org.joml.Vector3f v = new org.joml.Vector3f((float) wx, (float) wy, (float) wz);
+                    org.joml.Quaternionf inv = new org.joml.Quaternionf(cam.rotation()).conjugate();
+                    v.rotate(inv);
+                    if (v.z >= -0.1f) continue;
+                    double fovRad = Math.toRadians(mc.options.fov().get());
+                    double f = (sh / 2.0) / Math.tan(fovRad / 2.0);
+                    int sx = (int) (sw / 2.0 - (v.x / v.z) * f);
+                    int sy = (int) (sh / 2.0 + (v.y / v.z) * f);
+                    if (sx < 0 || sx > sw || sy < 0 || sy > sh) continue;
+                    int heartsMax = Math.min(10, Math.max(1, (int) Math.ceil(le.getMaxHealth() / 2.0f)));
+                    int heartsNow = Math.max(0, (int) Math.ceil(le.getHealth() / 2.0f));
+                    StringBuilder sb = new StringBuilder();
+                    for (int i = 0; i < heartsMax; i++) sb.append(i < heartsNow ? "§c♥" : "§8♥");
+                    if (showOtherPlayerTiers && le instanceof Player) sb.append(" §f[").append(otherPlayerTier).append("]");
+                    String hLine = sb.toString();
+                    g.pose().pushMatrix();
+                    g.pose().translate(sx, sy);
+                    g.pose().scale(entityHeartScale, entityHeartScale);
+                    g.drawCenteredString(mc.font, hLine, 0, 0, 0xFFFFFFFF);
+                    g.pose().popMatrix();
+                }
+            }
 
             if (customSkyTint) g.fill(0, 0, sw, sh / 3, skyTintColor);
             if (saturationBoost) { int a = (int) ((saturationLevel - 1.0f) * 35); if (a > 0) g.fill(0, 0, sw, sh, (a << 24) | 0xFFAA44); }
