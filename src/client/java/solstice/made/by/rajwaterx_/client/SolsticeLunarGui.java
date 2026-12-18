@@ -92,11 +92,11 @@ public class SolsticeLunarGui extends Screen {
         cards.add(new ModCard("BetterHitReg HUD", "0-100ms hit window, latency & reg %", 1, 1, () -> swordBetterHitReg, v -> swordBetterHitReg = v, null, null, null, () -> {
             activeSubSettings.clear();
             activeSubSettings.add(SubSetting.toggle("Show HitReg % & Latency", () -> swordHitRegStats, v -> swordHitRegStats = v));
-            activeSubSettings.add(SubSetting.slider("Optimal Window (ms)", () -> swordHitWindowMs + "ms", () -> (float) swordHitWindowMs, v -> swordHitWindowMs = Math.round(v), 0f, 100f));
+            activeSubSettings.add(SubSetting.slider("Optimal Window (ms)", 0f, 100f, () -> (float) swordHitWindowMs, v -> swordHitWindowMs = Math.round(v), () -> swordHitWindowMs + "ms"));
         }));
         cards.add(new ModCard("Better Swings", "Custom 1.7 swing feel & animation speed", 1, 1, () -> swordBetterSwings, v -> swordBetterSwings = v, null, null, null, () -> {
             activeSubSettings.clear();
-            activeSubSettings.add(SubSetting.slider("Swing Speed", () -> String.format("%.2fx", swordSwingSpeed), () -> swordSwingSpeed, v -> swordSwingSpeed = v, 0.4f, 2.0f));
+            activeSubSettings.add(SubSetting.slider("Swing Speed", 0.4f, 2.0f, () -> swordSwingSpeed, v -> swordSwingSpeed = v, () -> String.format("%.2fx", swordSwingSpeed)));
         }));
         cards.add(new ModCard("Crit & MaxCombo HUD", "Live crit rate % & best combo streak", 7, 1, () -> swordCritTracker, v -> swordCritTracker = v, null, null, null, () -> {
             activeSubSettings.clear();
@@ -122,7 +122,7 @@ public class SolsticeLunarGui extends Screen {
         // MACE PVP CATEGORY (cat = 2)
         cards.add(new ModCard("Mace Smash HUD", "Live fall distance & smash damage meter", 3, 2, () -> maceSmashHud, v -> maceSmashHud = v, null, null, null, () -> {
             activeSubSettings.clear();
-            activeSubSettings.add(SubSetting.slider("Crit Alert Height", () -> String.format("%.1fm", maceAlertHeight), () -> maceAlertHeight, v -> maceAlertHeight = v, 1.5f, 10.0f));
+            activeSubSettings.add(SubSetting.slider("Crit Alert Height", 1.5f, 10.0f, () -> maceAlertHeight, v -> maceAlertHeight = v, () -> String.format("%.1fm", maceAlertHeight)));
             activeSubSettings.add(SubSetting.toggle("Crit Height Chime", () -> maceCritChime, v -> maceCritChime = v));
         }));
         cards.add(new ModCard("Wind Charge HUD", "Live Wind Charge stack & cooldown bar", 4, 2, () -> maceWindChargeHud, v -> maceWindChargeHud = v, null, null, null, () -> {
