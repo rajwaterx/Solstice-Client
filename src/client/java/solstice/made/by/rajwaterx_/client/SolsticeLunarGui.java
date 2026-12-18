@@ -558,16 +558,20 @@ public class SolsticeLunarGui extends Screen {
                 wy += 24;
             }
         } else if (topTab == 3) {
-            g.drawString(this.font, "Tap a macro box to type custom text, or SEND NOW:", areaX + 4, areaY + 4, 0xFFFFFFFF, true);
+            g.drawString(this.font, "Tap box to type text • SEND ONCE or LOOP:", areaX + 4, areaY + 4, 0xFFFFFFFF, true);
+            g.fill(areaX + 4, areaY + 18, areaX + 160, areaY + 36, macroRepeatActive ? 0xCC9E2A2B : 0xAA181C24);
+            g.drawCenteredString(this.font, macroRepeatActive ? ("STOP LOOP (#" + (activeMacroSlot + 1) + ")") : ("Loop Slot: #" + (activeMacroSlot + 1)), areaX + 82, areaY + 23, 0xFFFFFFFF);
+            g.fill(areaX + 168, areaY + 18, areaX + 320, areaY + 36, 0xAA181C24);
+            g.drawCenteredString(this.font, "Interval: " + String.format("%.1fs", macroIntervalSec), areaX + 244, areaY + 23, 0xFFFFFFFF);
             String[] macs = {macro1, macro2, macro3, macro4};
             for (int i = 0; i < macs.length; i++) {
-                int my = areaY + 22 + i * 26;
+                int my = areaY + 42 + i * 24;
                 boolean ed = (editingMacroIdx == i);
-                g.fill(areaX + 4, my, areaX + 220, my + 21, ed ? 0xDD1D2432 : 0xAA181C24);
-                if (ed) g.fill(areaX + 4, my + 20, areaX + 220, my + 21, theme);
-                g.drawString(this.font, "Macro #" + (i + 1) + ": " + macs[i] + (ed ? "_" : ""), areaX + 10, my + 7, 0xFFFFFFFF, false);
-                g.fill(areaX + 226, my, areaX + 320, my + 21, 0xCC1E8E3E);
-                g.drawCenteredString(this.font, "SEND NOW", areaX + 273, my + 7, 0xFFFFFFFF);
+                g.fill(areaX + 4, my, areaX + 220, my + 20, ed ? 0xDD1D2432 : 0xAA181C24);
+                if (ed) g.fill(areaX + 4, my + 19, areaX + 220, my + 20, theme);
+                g.drawString(this.font, "#" + (i + 1) + ": " + macs[i] + (ed ? "_" : ""), areaX + 10, my + 6, 0xFFFFFFFF, false);
+                g.fill(areaX + 226, my, areaX + 320, my + 20, 0xCC1E8E3E);
+                g.drawCenteredString(this.font, "SEND / LOOP", areaX + 273, my + 6, 0xFFFFFFFF);
             }
         } else {
             g.fill(areaX + 4, areaY + 4, areaX + areaW - 4, areaY + 22, 0xDD1E5F9E);
@@ -578,7 +582,7 @@ public class SolsticeLunarGui extends Screen {
             g.fill(areaX + 4, y, areaX + areaW - 4, y + 20, 0xAA181C24);
             g.drawString(this.font, "Reset Default Skin (" + activeSkinName + ")", areaX + 10, y + 6, 0xFFFFFFFF, false);
             y += 24;
-            if (skins != null) for (int i = 0; i < Math.min(skins.length, 2); i++) {
+            if (skins != null) for (int i = 0; i < Math.min(skins.length, 6); i++) {
                 g.fill(areaX + 4, y, areaX + areaW - 4, y + 20, skins[i].getName().equals(activeSkinName) ? 0xCC1E8E3E : 0xAA181C24);
                 g.drawString(this.font, "Equip Skin: " + skins[i].getName(), areaX + 10, y + 6, 0xFFFFFFFF, false);
                 y += 24;
@@ -586,7 +590,7 @@ public class SolsticeLunarGui extends Screen {
             g.fill(areaX + 4, y, areaX + areaW - 4, y + 20, 0xAA181C24);
             g.drawString(this.font, "Remove Cape (" + activeCapeName + ")", areaX + 10, y + 6, 0xFFFFFFFF, false);
             y += 24;
-            if (capes != null) for (int i = 0; i < Math.min(capes.length, 2); i++) {
+            if (capes != null) for (int i = 0; i < Math.min(capes.length, 8); i++) {
                 g.fill(areaX + 4, y, areaX + areaW - 4, y + 20, capes[i].getName().equals(activeCapeName) ? 0xCC1E8E3E : 0xAA181C24);
                 g.drawString(this.font, "Equip Cape: " + capes[i].getName(), areaX + 10, y + 6, 0xFFFFFFFF, false);
                 y += 24;
@@ -753,14 +757,19 @@ public class SolsticeLunarGui extends Screen {
                     SolsticeConfig.save(); return true;
                 }
             } else if (topTab == 3) {
+                if (my >= areaY + 18 && my <= areaY + 36) {
+                    if (mx <= areaX + 160) { macroRepeatActive = !macroRepeatActive; playUiClick(macroRepeatActive); }
+                    else { macroIntervalSec = macroIntervalSec >= 10.0f ? 1.5f : macroIntervalSec + 0.5f; playUiClick(true); }
+                    return true;
+                }
                 String[] macs = {macro1, macro2, macro3, macro4};
                 for (int i = 0; i < macs.length; i++) {
-                    int my2 = areaY + 22 + i * 26;
-                    if (mx >= areaX + 4 && mx <= areaX + 220 && my >= my2 && my <= my2 + 21) {
-                        editingMacroIdx = i; playUiClick(true); return true;
+                    int my2 = areaY + 42 + i * 24;
+                    if (mx >= areaX + 4 && mx <= areaX + 220 && my >= my2 && my <= my2 + 20) {
+                        editingMacroIdx = i; activeMacroSlot = i; playUiClick(true); return true;
                     }
-                    if (mx >= areaX + 226 && mx <= areaX + 320 && my >= my2 && my <= my2 + 21) {
-                        sendChatMacro(macs[i]); playUiClick(true); this.onClose(); return true;
+                    if (mx >= areaX + 226 && mx <= areaX + 320 && my >= my2 && my <= my2 + 20) {
+                        activeMacroSlot = i; sendChatMacro(macs[i]); playUiClick(true); this.onClose(); return true;
                     }
                 }
                 editingMacroIdx = -1;
@@ -771,13 +780,13 @@ public class SolsticeLunarGui extends Screen {
                 int y = areaY + 28;
                 if (my >= y && my <= y + 20) { activeSkinTexture = null; activeSkinName = "Default"; playUiClick(false); return true; }
                 y += 24;
-                if (skins != null) for (int i = 0; i < Math.min(skins.length, 2); i++) {
+                if (skins != null) for (int i = 0; i < Math.min(skins.length, 6); i++) {
                     if (my >= y && my <= y + 20) { loadCustomPng(skins[i], false); playUiClick(true); return true; }
                     y += 24;
                 }
                 if (my >= y && my <= y + 20) { activeCapeTexture = null; activeCapeName = "None"; playUiClick(false); return true; }
                 y += 24;
-                if (capes != null) for (int i = 0; i < Math.min(capes.length, 2); i++) {
+                if (capes != null) for (int i = 0; i < Math.min(capes.length, 8); i++) {
                     if (my >= y && my <= y + 20) { loadCustomPng(capes[i], true); playUiClick(true); return true; }
                     y += 24;
                 }

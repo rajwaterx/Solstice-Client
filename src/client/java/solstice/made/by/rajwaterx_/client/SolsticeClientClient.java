@@ -7,6 +7,9 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
+import net.minecraft.client.Camera;
+import com.mojang.blaze3d.vertex.PoseStack;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
@@ -152,8 +155,8 @@ public class SolsticeClientClient implements ClientModInitializer {
     public static int ipX = 6, ipY = 64, ipBgMode = 2, ipColor = 0xFFFFFFFF;
     public static float ipScale = 1.0f;
 
-    public static boolean hudDayCounter = true, hudClockIst = true;
-    public static int dayX = 6, dayY = 78, clockX = 6, clockY = 92;
+    public static boolean hudDayCounter = true, hudDayBrackets = false, hudClockIst = true;
+    public static int dayX = 6, dayY = 78, dayBgMode = 2, dayColor = 0xFFFFFFFF, clockX = 6, clockY = 92;
     public static float dayScale = 1.0f, clockScale = 1.0f;
 
     public static boolean hudPlaytime = false, hudStopwatch = false;
@@ -185,6 +188,12 @@ public class SolsticeClientClient implements ClientModInitializer {
 
     public static boolean entityHealthHud = true, showOtherPlayerTiers = true;
     public static String otherPlayerTier = "HT3";
+    public static float entityHeartScale = 1.0f, entityHeartRange = 16.0f, entityHeartHeight = 0.55f;
+    public static boolean macroRepeatActive = false;
+    public static int activeMacroSlot = 0;
+    public static float macroIntervalSec = 2.5f;
+    private static long lastMacroSendMs = 0L;
+    private static float prevCamYaw = 0f, prevCamPitch = 0f, blurVelX = 0f, blurVelY = 0f;
 
     public static boolean compassHud = true;
     public static int compassX = -1, compassY = 4;
@@ -283,6 +292,7 @@ public class SolsticeClientClient implements ClientModInitializer {
     public void onInitializeClient() {
         new File(Minecraft.getInstance().gameDirectory, "solstice/skins").mkdirs();
         new File(Minecraft.getInstance().gameDirectory, "solstice/capes").mkdirs();
+        SolsticeWardrobe.generateDefaults();
         SolsticeConfig.load();
         SolsticeUpdater.checkForUpdatesAsync();
 
@@ -355,6 +365,11 @@ public class SolsticeClientClient implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (menuKey.consumeClick()) client.setScreen(new SolsticeLunarGui());
             if (client.player == null || client.options == null) return;
+            if (macroRepeatActive && (System.currentTimeMillis() - lastMacroSendMs) >= (long)(macroIntervalSec * 1000L)) {
+                lastMacroSendMs = System.currentTimeMillis();
+                String[] mArr = {macro1, macro2, macro3, macro4};
+                sendChatMacro(mArr[activeMacroSlot % 4]);
+            }
             if (client.getCurrentServer() != null) lastServerData = client.getCurrentServer();
 
             boolean isDeadNow = client.player.isDeadOrDying() || client.player.getHealth() <= 0.0f;
@@ -464,6 +479,37 @@ public class SolsticeClientClient implements ClientModInitializer {
             wasLeftDown = l; wasRightDown = r;
         });
 
+        WorldRenderEvents.AFTER_ENTITIES.register(ctx -> {
+            Minecraft mc = Minecraft.getInstance();
+            if (!entityHealthHud || mc.player == null || mc.level == null) return;
+            PoseStack ps = ctx.matrixStack();
+            Camera cam = ctx.camera();
+            if (ps == null) return;
+            double cx = cam.position().x, cy = cam.position().y, cz = cam.position().z;
+            for (net.minecraft.world.entity.Entity e : mc.level.entitiesForRendering()) {
+                if (!(e instanceof LivingEntity le) || le == mc.player || !le.isAlive() || le.isInvisible()) continue;
+                if (le.distanceToSqr(mc.player) > entityHeartRange * entityHeartRange) continue;
+                float pt = ctx.tickCounter().getGameTimeDeltaPartialTick(true);
+                double ex = Mth.lerp(pt, le.xo, le.getX()) - cx;
+                double ey = Mth.lerp(pt, le.yo, le.getY()) + le.getBbHeight() + entityHeartHeight - cy;
+                double ez = Mth.lerp(pt, le.zo, le.getZ()) - cz;
+                ps.pushPose();
+                ps.translate(ex, ey, ez);
+                ps.mulPose(cam.rotation());
+                float sc = 0.025f * entityHeartScale;
+                ps.scale(sc, -sc, sc);
+                int heartsMax = Math.min(10, Math.max(1, (int) Math.ceil(le.getMaxHealth() / 2.0f)));
+                int heartsNow = Math.max(0, (int) Math.ceil(le.getHealth() / 2.0f));
+                StringBuilder sb = new StringBuilder();
+                for (int i = 0; i < heartsMax; i++) sb.append(i < heartsNow ? "§c♥" : "§8♥");
+                if (showOtherPlayerTiers && le instanceof Player) sb.append(" §f[").append(otherPlayerTier).append("]");
+                String heartLine = sb.toString();
+                int w = mc.font.width(heartLine);
+                mc.font.drawInBatch(heartLine, -w / 2.0f, 0, 0xFFFFFFFF, true, ps.last().pose(), ctx.consumers(), net.minecraft.client.gui.Font.DisplayMode.NORMAL, 0x66000000, 15728880);
+                ps.popPose();
+            }
+        });
+
         HudRenderCallback.EVENT.register((g, tickCounter) -> {
             Minecraft mc = Minecraft.getInstance();
             if (mc.player == null || mc.options.hideGui) return;
@@ -476,11 +522,20 @@ public class SolsticeClientClient implements ClientModInitializer {
             if (hitColorEnabled && hitFlashTicks > 0) g.fill(0, 0, sw, sh, hitFlashColor);
             if (sweepTintEnabled && mc.player.swinging) g.fill(sw / 2 - 40, sh / 2 - 12, sw / 2 + 40, sh / 2 + 12, sweepTintColor);
             if (lowFire && mc.player.isOnFire()) { int fh = (int) (24 * (1.0f - lowFireHeight)); g.fill(0, sh - fh, sw, sh, 0x44FF5500); }
-            if (motionBlurEnabled && mc.player.isSprinting()) {
-                int alpha = (int) (motionBlurStrength * 1.4f), col = (alpha << 24);
-                int thick = motionBlurType == 0 ? 10 : (motionBlurType == 1 ? 18 : 26);
-                g.fill(0, 0, sw, thick, col); g.fill(0, sh - thick, sw, sh, col);
-                g.fill(0, 0, thick, sh, col); g.fill(sw - thick, 0, sw, sh, col);
+            if (motionBlurEnabled) {
+                float dyaw = Mth.wrapDegrees(mc.player.getYRot() - prevCamYaw);
+                float dpitch = mc.player.getXRot() - prevCamPitch;
+                prevCamYaw = mc.player.getYRot(); prevCamPitch = mc.player.getXRot();
+                blurVelX = blurVelX * 0.65f + dyaw * 0.35f;
+                blurVelY = blurVelY * 0.65f + dpitch * 0.35f;
+                float speed = Math.min(1.0f, (Math.abs(blurVelX) + Math.abs(blurVelY)) / 18.0f);
+                if (speed > 0.04f) {
+                    int baseA = (int) (speed * motionBlurStrength * 1.3f);
+                    int shiftX = (int) Mth.clamp(-blurVelX * 1.6f, -28f, 28f);
+                    int shiftY = (int) Mth.clamp(-blurVelY * 1.6f, -20f, 20f);
+                    g.fill(Math.max(0, shiftX), Math.max(0, shiftY), Math.min(sw, sw + shiftX), Math.min(sh, sh + shiftY), (baseA << 24) | 0x10141C);
+                    g.fill(Math.max(0, shiftX / 2), Math.max(0, shiftY / 2), Math.min(sw, sw + shiftX / 2), Math.min(sh, sh + shiftY / 2), ((baseA / 2) << 24) | 0x18202C);
+                }
             }
 
             if (compassHud) {
@@ -525,7 +580,7 @@ public class SolsticeClientClient implements ClientModInitializer {
                 if (hudTps) sTxt += " | 20.0 TPS";
                 drawCustomPill(g, mc, ipX, ipY, ipScale, ipBgMode, ipColor, sTxt);
             }
-            if (hudDayCounter && mc.level != null) drawCustomPill(g, mc, dayX, dayY, dayScale, 2, 0xFFFFFFFF, "Day: " + (mc.level.getDayTime() / 24000L));
+            if (hudDayCounter && mc.level != null) { long d = mc.level.getDayTime() / 24000L; drawCustomPill(g, mc, dayX, dayY, dayScale, dayBgMode, dayColor, hudDayBrackets ? ("[Day " + d + "]") : ("Day: " + d)); }
             if (hudClockIst) drawCustomPill(g, mc, clockX, clockY, clockScale, 2, 0xFFFFFFFF, ZonedDateTime.now(ZoneId.of("Asia/Kolkata")).format(DateTimeFormatter.ofPattern("hh:mm a")) + " IST");
             if (hudPlaytime) { long sec = (now - sessionStartMs) / 1000L; drawCustomPill(g, mc, playX, playY, playScale, 2, 0xFFFFFFFF, String.format("Play: %02d:%02d", sec / 60, sec % 60)); }
             if (hudStopwatch) { long sec = (now - stopwatchStartMs) / 1000L; drawCustomPill(g, mc, playX, playY + 14, playScale, 2, 0xFFFFFFFF, String.format("Timer: %02d:%02d", sec / 60, sec % 60)); }
