@@ -40,7 +40,6 @@ public class MacePvpManager {
         double fallDist = mc.player.onGround() ? 0.0 : Math.max(0.0, peakFallY - mc.player.getY());
         boolean holdingMace = mc.player.getMainHandItem().is(Items.MACE);
 
-        // 1. Mace Smash Height & Damage Calculator HUD
         if (maceSmashHud && (holdingMace || fallDist > 1.5)) {
             double estDmg = fallDist <= 1.5 ? 6.0 : (6.0 + Math.min(3.0, fallDist - 1.5) * 4.0 + Math.max(0.0, Math.min(5.0, fallDist - 4.5)) * 2.0 + Math.max(0.0, fallDist - 9.5));
             String mTxt = String.format("Mace: %.1fm | %.1f DMG", fallDist, estDmg);
@@ -48,7 +47,6 @@ public class MacePvpManager {
             drawPill(g, mc, sw / 2 - 48, sh / 2 + 24, col, mTxt);
         }
 
-        // 2. Wind Charge Stack & Cooldown HUD
         if (maceWindChargeHud) {
             int wc = 0;
             for (int i = 0; i < mc.player.getInventory().getContainerSize(); i++) {
@@ -62,25 +60,21 @@ public class MacePvpManager {
             }
         }
 
-        // 3. Vertical Fall Velocity Pill (m/s)
         if (maceVelocityPill && !mc.player.onGround() && holdingMace) {
             double vy = Math.abs(mc.player.getDeltaMovement().y) * 20.0;
             drawPill(g, mc, sw / 2 - 96, sh / 2 + 24, 0xFFFFD600, String.format("Speed: %.1f m/s", vy));
         }
 
-        // 4. Airtime Counter
         if (maceAirtimeCounter && !mc.player.onGround() && airStartMs > 0L && holdingMace) {
             double airSec = (System.currentTimeMillis() - airStartMs) / 1000.0;
             drawPill(g, mc, sw / 2 + 54, sh / 2 + 24, 0xFFE1BEE7, String.format("Air: %.1fs", airSec));
         }
 
-        // 5. Breach / Target Armor Toughness View
         if (maceBreachEstimator && holdingMace && mc.hitResult instanceof EntityHitResult ehr && ehr.getEntity() instanceof LivingEntity le) {
             int arm = le.getArmorValue();
             drawPill(g, mc, sw / 2 - 36, sh / 2 - 44, 0xFFFF8A65, "Target Armor: " + arm + "/20");
         }
 
-        // 6. Smash Landing Visual Ring
         if (landingFlashTicks > 0) {
             g.fill(sw / 2 - 35, sh / 2 + 18, sw / 2 + 35, sh / 2 + 20, 0xAA00E676);
         }

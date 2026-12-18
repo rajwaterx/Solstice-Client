@@ -2,7 +2,7 @@ package solstice.made.by.rajwaterx_.client;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
@@ -15,7 +15,6 @@ public class CpvpManager {
     public static void renderHud(GuiGraphics g, Minecraft mc, int sw, int sh) {
         if (mc.player == null) return;
 
-        // 1. CPvP Supply Counter Bar (End Crystals, Obsidian, Respawn Anchors & Glowstone)
         if (cpvpSupplyBar) {
             int crys = 0, obsi = 0, anch = 0, glow = 0;
             for (int i = 0; i < mc.player.getInventory().getContainerSize(); i++) {
@@ -30,7 +29,6 @@ public class CpvpManager {
             }
         }
 
-        // 2. Ender Pearl Cooldown Timer
         if (cpvpPearlTimer) {
             float pCd = mc.player.getCooldowns().getCooldownPercent(new ItemStack(Items.ENDER_PEARL), 0.0f);
             if (pCd > 0.0f) {
@@ -38,7 +36,6 @@ public class CpvpManager {
             }
         }
 
-        // 3. Chorus Fruit & Consumable Cooldown Timer
         if (cpvpConsumableTimer) {
             float cCd = mc.player.getCooldowns().getCooldownPercent(new ItemStack(Items.CHORUS_FRUIT), 0.0f);
             if (cCd > 0.0f) {
@@ -46,7 +43,6 @@ public class CpvpManager {
             }
         }
 
-        // 4. Respawn Anchor Charge Visual Helper (0/4 to 4/4)
         if (cpvpAnchorChargeHud && mc.hitResult instanceof BlockHitResult bhr && mc.level != null) {
             BlockState bs = mc.level.getBlockState(bhr.getBlockPos());
             if (bs.is(Blocks.RESPAWN_ANCHOR)) {
@@ -55,11 +51,10 @@ public class CpvpManager {
             }
         }
 
-        // 5. Crystal Blast Safe-Distance Warning (6.0m Lethal Range Check)
         if (cpvpSafeRadiusHud && mc.level != null) {
             double closest = 999.0;
             for (net.minecraft.world.entity.Entity e : mc.level.entitiesForRendering()) {
-                if (e instanceof EndCrystal) {
+                if (e.getType() == EntityType.END_CRYSTAL) {
                     double d = Math.sqrt(e.distanceToSqr(mc.player));
                     if (d < closest) closest = d;
                 }
@@ -70,12 +65,10 @@ public class CpvpManager {
             }
         }
 
-        // 6. Totem Pop Session Counter
         if (cpvpTotemPopCounter && sessionTotemPops > 0) {
             drawPill(g, mc, 6, sh - 68, 0xFFFFD600, "Totem Pops: " + sessionTotemPops);
         }
 
-        // 7. Low-HP Totem Warning Edge Pulse
         if (cpvpLowHpWarning && mc.player.getHealth() <= 8.0f) {
             g.fill(0, 0, sw, 6, 0x66FF1744);
             g.fill(0, sh - 6, sw, sh, 0x66FF1744);
