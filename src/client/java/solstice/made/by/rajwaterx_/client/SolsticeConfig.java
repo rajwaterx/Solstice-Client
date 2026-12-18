@@ -32,7 +32,8 @@ public class SolsticeConfig {
     public static void save() {
         try {
             JsonObject obj = new JsonObject();
-            for (Field f : SolsticeClientClient.class.getDeclaredFields()) {
+            Class<?>[] targets = {SolsticeClientClient.class, PvpState.class};
+            for (Class<?> cls : targets) for (Field f : cls.getDeclaredFields()) {
                 int m = f.getModifiers();
                 if (Modifier.isPublic(m) && Modifier.isStatic(m) && !Modifier.isFinal(m)) {
                     Object val = f.get(null);
@@ -54,7 +55,8 @@ public class SolsticeConfig {
         if (!file.exists()) return;
         try (FileReader r = new FileReader(file)) {
             JsonObject obj = JsonParser.parseReader(r).getAsJsonObject();
-            for (Field f : SolsticeClientClient.class.getDeclaredFields()) {
+            Class<?>[] targets = {SolsticeClientClient.class, PvpState.class};
+            for (Class<?> cls : targets) for (Field f : cls.getDeclaredFields()) {
                 int m = f.getModifiers();
                 if (Modifier.isPublic(m) && Modifier.isStatic(m) && !Modifier.isFinal(m) && obj.has(f.getName())) {
                     Class<?> t = f.getType();

@@ -338,7 +338,7 @@ public class SolsticeClientClient implements ClientModInitializer {
         AttackEntityCallback.EVENT.register((player, world, hand, entity, hitResult) -> {
             if (world.isClientSide() && player == Minecraft.getInstance().player) {
                 lastReachDist = Math.round(player.distanceTo(entity) * 100.0) / 100.0;
-                comboCount++;
+                comboCount++; boolean isCrit = player.fallDistance > 0.0f && !player.onGround() && !player.isInWater(); SwordPvpManager.onConfirmHit(Minecraft.getInstance(), isCrit);
                 if (entity instanceof LivingEntity le) { lastAttackedTarget = le; lastTargetHitMs = System.currentTimeMillis(); }
                 if (hitColorEnabled) hitFlashTicks = hitFlashDuration;
                 if (critParticleMultiplier > 1) {
@@ -363,6 +363,8 @@ public class SolsticeClientClient implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (menuKey.consumeClick()) client.setScreen(new SolsticeLunarGui());
             if (client.player == null || client.options == null) return;
+            SwordPvpManager.tick(client);
+            MacePvpManager.tick(client);
             if (macroRepeatActive && (System.currentTimeMillis() - lastMacroSendMs) >= (long)(macroIntervalSec * 1000L)) {
                 lastMacroSendMs = System.currentTimeMillis();
                 String[] mArr = {macro1, macro2, macro3, macro4};
@@ -472,7 +474,7 @@ public class SolsticeClientClient implements ClientModInitializer {
             long now = System.currentTimeMillis(), win = client.getWindow().handle();
             boolean l = GLFW.glfwGetMouseButton(win, GLFW.GLFW_MOUSE_BUTTON_LEFT) == GLFW.GLFW_PRESS;
             boolean r = GLFW.glfwGetMouseButton(win, GLFW.GLFW_MOUSE_BUTTON_RIGHT) == GLFW.GLFW_PRESS;
-            if (l && !wasLeftDown) leftClicks.add(now);
+            if (l && !wasLeftDown) { leftClicks.add(now); if (client.screen == null) SwordPvpManager.onSwing(now); }
             if (r && !wasRightDown) rightClicks.add(now);
             wasLeftDown = l; wasRightDown = r;
         });
@@ -530,14 +532,21 @@ public class SolsticeClientClient implements ClientModInitializer {
                 blurVelX = blurVelX * 0.65f + dyaw * 0.35f;
                 blurVelY = blurVelY * 0.65f + dpitch * 0.35f;
                 float speed = Math.min(1.0f, (Math.abs(blurVelX) + Math.abs(blurVelY)) / 18.0f);
-                if (speed > 0.04f) {
-                    int baseA = (int) (speed * motionBlurStrength * 1.3f);
-                    int shiftX = (int) Mth.clamp(-blurVelX * 1.6f, -28f, 28f);
-                    int shiftY = (int) Mth.clamp(-blurVelY * 1.6f, -20f, 20f);
-                    g.fill(Math.max(0, shiftX), Math.max(0, shiftY), Math.min(sw, sw + shiftX), Math.min(sh, sh + shiftY), (baseA << 24) | 0x10141C);
-                    g.fill(Math.max(0, shiftX / 2), Math.max(0, shiftY / 2), Math.min(sw, sw + shiftX / 2), Math.min(sh, sh + shiftY / 2), ((baseA / 2) << 24) | 0x18202C);
+                if (speed > 0.02f) {
+                    int baseA = (int) (speed * motionBlurStrength * 1.45f);
+                    int shiftX = (int) Mth.clamp(-blurVelX * 2.0f, -36f, 36f);
+                    int shiftY = (int) Mth.clamp(-blurVelY * 2.0f, -24f, 24f);
+                    for (int layer = 1; layer <= 3; layer++) {
+                        int la = baseA / (layer + 1);
+                        int lx = (shiftX * layer) / 3, ly = (shiftY * layer) / 3;
+                        g.fill(Math.max(0, lx), Math.max(0, ly), Math.min(sw, sw + lx), Math.min(sh, sh + ly), (la << 24) | 0x0E121A);
+                    }
                 }
             }
+
+            SwordPvpManager.renderHud(g, mc, sw, sh);
+            MacePvpManager.renderHud(g, mc, sw, sh);
+            CpvpManager.renderHud(g, mc, sw, sh);
 
             if (compassHud) {
                 int cx = compassX < 0 ? (sw / 2 - 55) : compassX;

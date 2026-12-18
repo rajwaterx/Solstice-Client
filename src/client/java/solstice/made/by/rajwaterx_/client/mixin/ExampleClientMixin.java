@@ -210,6 +210,11 @@ abstract class ScoreboardMixin {
         if (!SolsticeClientClient.showActionBar) ci.cancel();
     }
 
+    @Inject(method = "renderTextureOverlay", at = @At("HEAD"), cancellable = true)
+    private void solstice$noPumpkinBlur(GuiGraphics graphics, Identifier texture, float alpha, CallbackInfo ci) {
+        if (SolsticeClientClient.noPumpkinOverlay && texture.getPath().contains("pumpkinblur")) ci.cancel();
+    }
+
     @Inject(method = "renderSpyglassOverlay", at = @At("HEAD"), cancellable = true)
     private void solstice$noSpyglass(GuiGraphics graphics, float scale, CallbackInfo ci) {
         if (SolsticeClientClient.noSpyglassOverlay) ci.cancel();

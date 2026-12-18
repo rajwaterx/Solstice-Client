@@ -13,6 +13,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.*;
 import static solstice.made.by.rajwaterx_.client.SolsticeClientClient.*;
+import static solstice.made.by.rajwaterx_.client.PvpState.*;
 
 public class SolsticeLunarGui extends Screen {
     private int topTab = 0; // 0=MODS, 1=THEME, 2=WAYPOINTS, 3=MACROS, 4=COSMETICS
@@ -87,6 +88,90 @@ public class SolsticeLunarGui extends Screen {
     private void rebuildCards() {
         cards.clear();
         // ==================== 1 = PVP & MECHANICS (Every feature separate!) ====================
+        // SWORD PVP CATEGORY (cat = 1)
+        cards.add(new ModCard("BetterHitReg HUD", "0-100ms hit window, latency & reg %", 1, 1, () -> swordBetterHitReg, v -> swordBetterHitReg = v, null, null, null, () -> {
+            activeSubSettings.clear();
+            activeSubSettings.add(SubSetting.toggle("Show HitReg % & Latency", () -> swordHitRegStats, v -> swordHitRegStats = v));
+            activeSubSettings.add(SubSetting.slider("Optimal Window (ms)", () -> swordHitWindowMs + "ms", () -> (float) swordHitWindowMs, v -> swordHitWindowMs = Math.round(v), 0f, 100f));
+        }));
+        cards.add(new ModCard("Better Swings", "Custom 1.7 swing feel & animation speed", 1, 1, () -> swordBetterSwings, v -> swordBetterSwings = v, null, null, null, () -> {
+            activeSubSettings.clear();
+            activeSubSettings.add(SubSetting.slider("Swing Speed", () -> String.format("%.2fx", swordSwingSpeed), () -> swordSwingSpeed, v -> swordSwingSpeed = v, 0.4f, 2.0f));
+        }));
+        cards.add(new ModCard("Crit & MaxCombo HUD", "Live crit rate % & best combo streak", 7, 1, () -> swordCritTracker, v -> swordCritTracker = v, null, null, null, () -> {
+            activeSubSettings.clear();
+            activeSubSettings.add(SubSetting.toggle("Show Crit & MaxCombo", () -> swordCritTracker, v -> swordCritTracker = v));
+        }));
+        cards.add(new ModCard("Sprint-Reset Cue", "Audio click when 100% W-tap ready", 6, 1, () -> swordSprintResetCue, v -> swordSprintResetCue = v, null, null, null, () -> {
+            activeSubSettings.clear();
+            activeSubSettings.add(SubSetting.toggle("Play 100% Charge Tick", () -> swordSprintResetCue, v -> swordSprintResetCue = v));
+        }));
+        cards.add(new ModCard("Shield Stun Timer", "Live 5.0s countdown on axe disable", 8, 1, () -> swordShieldStun, v -> swordShieldStun = v, null, null, null, () -> {
+            activeSubSettings.clear();
+            activeSubSettings.add(SubSetting.toggle("Show Stun Countdown", () -> swordShieldStun, v -> swordShieldStun = v));
+        }));
+        cards.add(new ModCard("Strafe Rhythm HUD", "Visual A/D strafe indicator on screen", 4, 1, () -> swordStrafeHud, v -> swordStrafeHud = v, null, null, null, () -> {
+            activeSubSettings.clear();
+            activeSubSettings.add(SubSetting.toggle("Show A/D Strafe Arrows", () -> swordStrafeHud, v -> swordStrafeHud = v));
+        }));
+        cards.add(new ModCard("Sweep Slash Tint", "Custom color tint on sword sweep hits", 7, 1, () -> swordSweepColor, v -> swordSweepColor = v, null, null, null, () -> {
+            activeSubSettings.clear();
+            activeSubSettings.add(SubSetting.cycle("Sweep Color", () -> colorName(swordSweepTint), () -> swordSweepTint = PALETTE[0], () -> swordSweepTint = nextColor(swordSweepTint)));
+        }));
+
+        // MACE PVP CATEGORY (cat = 2)
+        cards.add(new ModCard("Mace Smash HUD", "Live fall distance & smash damage meter", 3, 2, () -> maceSmashHud, v -> maceSmashHud = v, null, null, null, () -> {
+            activeSubSettings.clear();
+            activeSubSettings.add(SubSetting.slider("Crit Alert Height", () -> String.format("%.1fm", maceAlertHeight), () -> maceAlertHeight, v -> maceAlertHeight = v, 1.5f, 10.0f));
+            activeSubSettings.add(SubSetting.toggle("Crit Height Chime", () -> maceCritChime, v -> maceCritChime = v));
+        }));
+        cards.add(new ModCard("Wind Charge HUD", "Live Wind Charge stack & cooldown bar", 4, 2, () -> maceWindChargeHud, v -> maceWindChargeHud = v, null, null, null, () -> {
+            activeSubSettings.clear();
+            activeSubSettings.add(SubSetting.toggle("Show Wind Charge HUD", () -> maceWindChargeHud, v -> maceWindChargeHud = v));
+        }));
+        cards.add(new ModCard("Mace Fall Speed", "Vertical drop velocity in m/s", 11, 2, () -> maceVelocityPill, v -> maceVelocityPill = v, null, null, null, () -> {
+            activeSubSettings.clear();
+            activeSubSettings.add(SubSetting.toggle("Show Fall Velocity (m/s)", () -> maceVelocityPill, v -> maceVelocityPill = v));
+        }));
+        cards.add(new ModCard("Mace Airtime Pill", "Tracks airborne hangtime in seconds", 10, 2, () -> maceAirtimeCounter, v -> maceAirtimeCounter = v, null, null, null, () -> {
+            activeSubSettings.clear();
+            activeSubSettings.add(SubSetting.toggle("Show Airtime Counter", () -> maceAirtimeCounter, v -> maceAirtimeCounter = v));
+        }));
+        cards.add(new ModCard("Breach Armor View", "Shows target armor points when holding Mace", 8, 2, () -> maceBreachEstimator, v -> maceBreachEstimator = v, null, null, null, () -> {
+            activeSubSettings.clear();
+            activeSubSettings.add(SubSetting.toggle("Show Target Armor Bar", () -> maceBreachEstimator, v -> maceBreachEstimator = v));
+        }));
+        cards.add(new ModCard("Smash Landing Flash", "Green crosshair pulse on smash landing", 15, 2, () -> maceLandingFlash, v -> maceLandingFlash = v, null, null, null, () -> {
+            activeSubSettings.clear();
+            activeSubSettings.add(SubSetting.toggle("Enable Landing Flash", () -> maceLandingFlash, v -> maceLandingFlash = v));
+        }));
+
+        // CRYSTAL & ANCHOR PVP CATEGORY (cat = 3)
+        cards.add(new ModCard("CPvP Supply Counter", "Crystals, Obsidian, Anchors & Glowstone", 3, 3, () -> cpvpSupplyBar, v -> cpvpSupplyBar = v, null, null, null, () -> {
+            activeSubSettings.clear();
+            activeSubSettings.add(SubSetting.toggle("Show Supply Bar", () -> cpvpSupplyBar, v -> cpvpSupplyBar = v));
+        }));
+        cards.add(new ModCard("Pearl Cooldown HUD", "Live Ender Pearl recovery countdown", 11, 3, () -> cpvpPearlTimer, v -> cpvpPearlTimer = v, null, null, null, () -> {
+            activeSubSettings.clear();
+            activeSubSettings.add(SubSetting.toggle("Show Pearl Timer", () -> cpvpPearlTimer, v -> cpvpPearlTimer = v));
+        }));
+        cards.add(new ModCard("Anchor Charge HUD", "Shows targeted Respawn Anchor 0/4-4/4", 10, 3, () -> cpvpAnchorChargeHud, v -> cpvpAnchorChargeHud = v, null, null, null, () -> {
+            activeSubSettings.clear();
+            activeSubSettings.add(SubSetting.toggle("Show Anchor Charge", () -> cpvpAnchorChargeHud, v -> cpvpAnchorChargeHud = v));
+        }));
+        cards.add(new ModCard("Crystal Safe Range", "Warns when inside lethal 5.5m blast radius", 13, 3, () -> cpvpSafeRadiusHud, v -> cpvpSafeRadiusHud = v, null, null, null, () -> {
+            activeSubSettings.clear();
+            activeSubSettings.add(SubSetting.toggle("Show Safe/Danger Meter", () -> cpvpSafeRadiusHud, v -> cpvpSafeRadiusHud = v));
+        }));
+        cards.add(new ModCard("Chorus Timer HUD", "Cooldown tracker for Chorus Fruit", 18, 3, () -> cpvpConsumableTimer, v -> cpvpConsumableTimer = v, null, null, null, () -> {
+            activeSubSettings.clear();
+            activeSubSettings.add(SubSetting.toggle("Show Chorus Timer", () -> cpvpConsumableTimer, v -> cpvpConsumableTimer = v));
+        }));
+        cards.add(new ModCard("Low-HP Totem Flash", "Red edge alert below 4 hearts (8 HP)", 7, 3, () -> cpvpLowHpWarning, v -> cpvpLowHpWarning = v, null, null, null, () -> {
+            activeSubSettings.clear();
+            activeSubSettings.add(SubSetting.toggle("Enable Low-HP Warning", () -> cpvpLowHpWarning, v -> cpvpLowHpWarning = v));
+        }));
+
         cards.add(new ModCard("Auto Sprint", "Automatically sprint while moving", 1, 1, () -> autoSprint, v -> autoSprint = v, "sprint", () -> keyAutoSprint, k -> keyAutoSprint = k, () -> {
             activeSubSettings.clear();
             activeSubSettings.add(SubSetting.toggle("Omni-Sprint (All Directions)", () -> sprintOmni, v -> sprintOmni = v));
@@ -157,16 +242,16 @@ public class SolsticeLunarGui extends Screen {
         }));
 
         // ==================== 2 = VISUALS (Every feature separate!) ====================
-        cards.add(new ModCard("Low Shield", "Lower held shield in 1st-person PvP", 8, 2, () -> lowShield, v -> lowShield = v, null, null, null, () -> {
+        cards.add(new ModCard("Low Shield", "Lower held shield in 1st-person PvP", 8, 4, () -> lowShield, v -> lowShield = v, null, null, null, () -> {
             activeSubSettings.clear();
             activeSubSettings.add(SubSetting.slider("Lower Offset", 0.05f, 0.65f, () -> lowShieldOffset, v -> lowShieldOffset = v, () -> String.format("-%.2f", lowShieldOffset)));
             activeSubSettings.add(SubSetting.toggle("Only Lower When Not Blocking", () -> lowShieldOnlyIdle, v -> lowShieldOnlyIdle = v));
         }));
-        cards.add(new ModCard("Low Fire", "Reduce screen fire overlay height", 10, 2, () -> lowFire, v -> lowFire = v, null, null, null, () -> {
+        cards.add(new ModCard("Low Fire", "Reduce screen fire overlay height", 10, 4, () -> lowFire, v -> lowFire = v, null, null, null, () -> {
             activeSubSettings.clear();
             activeSubSettings.add(SubSetting.slider("Fire Reduction %", 0.10f, 0.85f, () -> lowFireHeight, v -> lowFireHeight = v, () -> (int)(lowFireHeight * 100) + "%"));
         }));
-        cards.add(new ModCard("Hand & Item Scale", "Resize & position 1st-person items", 9, 2, () -> itemScaleEnabled, v -> itemScaleEnabled = v, "scale", () -> keyItemScale, k -> keyItemScale = k, () -> {
+        cards.add(new ModCard("Hand & Item Scale", "Resize & position 1st-person items", 9, 4, () -> itemScaleEnabled, v -> itemScaleEnabled = v, "scale", () -> keyItemScale, k -> keyItemScale = k, () -> {
             activeSubSettings.clear();
             activeSubSettings.add(SubSetting.slider("Mainhand Scale", 0.20f, 2.00f, () -> mainHandScale, v -> mainHandScale = v, () -> String.format("%.2fx", mainHandScale)));
             activeSubSettings.add(SubSetting.slider("Mainhand X Offset", -0.50f, 0.50f, () -> mainHandX, v -> mainHandX = v, () -> String.format("%.2f", mainHandX)));
@@ -174,7 +259,7 @@ public class SolsticeLunarGui extends Screen {
             activeSubSettings.add(SubSetting.slider("Mainhand Rotation", -180f, 180f, () -> mainHandRot, v -> mainHandRot = v, () -> (int) mainHandRot + "°"));
             activeSubSettings.add(SubSetting.slider("Offhand Scale", 0.20f, 2.00f, () -> offHandScale, v -> offHandScale = v, () -> String.format("%.2fx", offHandScale)));
         }));
-        cards.add(new ModCard("CleanView", "Remove Pumpkin, Spyglass & Portal blur", 14, 2, () -> noSpyglassOverlay, v -> { noSpyglassOverlay = v; noPumpkinOverlay = v; noPortalOverlay = v; noVignette = v; }, null, null, null, () -> {
+        cards.add(new ModCard("CleanView", "Remove Pumpkin, Spyglass & Portal blur", 14, 4, () -> noSpyglassOverlay, v -> { noSpyglassOverlay = v; noPumpkinOverlay = v; noPortalOverlay = v; noVignette = v; }, null, null, null, () -> {
             activeSubSettings.clear();
             activeSubSettings.add(SubSetting.toggle("No Pumpkin Blur", () -> noPumpkinOverlay, v -> noPumpkinOverlay = v));
             activeSubSettings.add(SubSetting.toggle("No Spyglass Border", () -> noSpyglassOverlay, v -> noSpyglassOverlay = v));
@@ -182,63 +267,63 @@ public class SolsticeLunarGui extends Screen {
             activeSubSettings.add(SubSetting.toggle("No Corner Vignette", () -> noVignette, v -> noVignette = v));
             activeSubSettings.add(SubSetting.toggle("Anti-Blind & Nausea", () -> antiBlindness, v -> { antiBlindness = v; antiNausea = v; }));
         }));
-        cards.add(new ModCard("Fullbright", "Gamma % or Night Vision lighting", 10, 2, () -> fullbright, v -> fullbright = v, "fb", () -> keyFullbright, k -> keyFullbright = k, () -> {
+        cards.add(new ModCard("Fullbright", "Gamma % or Night Vision lighting", 10, 4, () -> fullbright, v -> fullbright = v, "fb", () -> keyFullbright, k -> keyFullbright = k, () -> {
             activeSubSettings.clear();
             activeSubSettings.add(SubSetting.cycle("Mode", () -> fullbrightMode == 0 ? "Gamma %" : "Night Vision", () -> fullbrightMode = 1 - fullbrightMode, () -> fullbrightMode = 1 - fullbrightMode));
             activeSubSettings.add(SubSetting.slider("Brightness %", 25f, 100f, () -> fullbrightPercent, v -> fullbrightPercent = Math.round(v), () -> fullbrightPercent + "%"));
         }));
-        cards.add(new ModCard("Saturation Boost", "Boost world color vibrance", 14, 2, () -> saturationBoost, v -> saturationBoost = v, null, null, null, () -> {
+        cards.add(new ModCard("Saturation Boost", "Boost world color vibrance", 14, 4, () -> saturationBoost, v -> saturationBoost = v, null, null, null, () -> {
             activeSubSettings.clear();
             activeSubSettings.add(SubSetting.slider("Vibrance Level", 1.0f, 2.4f, () -> saturationLevel, v -> saturationLevel = v, () -> String.format("%.2fx", saturationLevel)));
         }));
-        cards.add(new ModCard("HurtCam", "Disable or reduce damage screen shake", 13, 2, () -> hurtCamEnabled, v -> hurtCamEnabled = v, null, null, null, () -> {
+        cards.add(new ModCard("HurtCam", "Disable or reduce damage screen shake", 13, 4, () -> hurtCamEnabled, v -> hurtCamEnabled = v, null, null, null, () -> {
             activeSubSettings.clear();
             String[] hc = {"No Shake (0%)", "Low Shake", "Normal"};
             activeSubSettings.add(SubSetting.cycle("Shake Strength", () -> hc[hurtCamIntensity], () -> hurtCamIntensity = (hurtCamIntensity + 2) % 3, () -> hurtCamIntensity = (hurtCamIntensity + 1) % 3));
         }));
-        cards.add(new ModCard("Motion Blur", "Linear, Smooth & Radial sprint blur", 13, 2, () -> motionBlurEnabled, v -> motionBlurEnabled = v, null, null, null, () -> {
+        cards.add(new ModCard("Motion Blur", "Linear, Smooth & Radial sprint blur", 13, 4, () -> motionBlurEnabled, v -> motionBlurEnabled = v, null, null, null, () -> {
             activeSubSettings.clear();
             String[] mb = {"Linear", "Smooth", "Radial"};
             activeSubSettings.add(SubSetting.cycle("Blur Style", () -> mb[motionBlurType], () -> motionBlurType = (motionBlurType + 2) % 3, () -> motionBlurType = (motionBlurType + 1) % 3));
             activeSubSettings.add(SubSetting.slider("Blur Intensity", 10f, 60f, () -> motionBlurStrength, v -> motionBlurStrength = Math.round(v), () -> motionBlurStrength + "%"));
         }));
-        cards.add(new ModCard("Time Changer", "Override client sky time of day", 10, 2, () -> timeChangerMode > 0, v -> timeChangerMode = v ? 1 : 0, null, null, null, () -> {
+        cards.add(new ModCard("Time Changer", "Override client sky time of day", 10, 4, () -> timeChangerMode > 0, v -> timeChangerMode = v ? 1 : 0, null, null, null, () -> {
             activeSubSettings.clear();
             String[] tm = {"Vanilla", "Always Day", "Sunset", "Midnight", "Real IST"};
             activeSubSettings.add(SubSetting.cycle("Sky Time", () -> tm[timeChangerMode], () -> timeChangerMode = (timeChangerMode + 4) % 5, () -> timeChangerMode = (timeChangerMode + 1) % 5));
         }));
-        cards.add(new ModCard("Weather Changer", "Force Clear, Rain or Thunder sky", 10, 2, () -> weatherChangerMode > 0, v -> weatherChangerMode = v ? 1 : 0, null, null, null, () -> {
+        cards.add(new ModCard("Weather Changer", "Force Clear, Rain or Thunder sky", 10, 4, () -> weatherChangerMode > 0, v -> weatherChangerMode = v ? 1 : 0, null, null, null, () -> {
             activeSubSettings.clear();
             String[] wm = {"Vanilla", "Always Clear", "Always Rain", "Always Thunder"};
             activeSubSettings.add(SubSetting.cycle("Weather", () -> wm[weatherChangerMode], () -> weatherChangerMode = (weatherChangerMode + 3) % 4, () -> weatherChangerMode = (weatherChangerMode + 1) % 4));
         }));
-        cards.add(new ModCard("Sky Tint & Clouds", "Custom horizon tint & cloud toggle", 10, 2, () -> customSkyTint, v -> customSkyTint = v, null, null, null, () -> {
+        cards.add(new ModCard("Sky Tint & Clouds", "Custom horizon tint & cloud toggle", 10, 4, () -> customSkyTint, v -> customSkyTint = v, null, null, null, () -> {
             activeSubSettings.clear();
             activeSubSettings.add(SubSetting.toggle("Hide Vanilla Clouds", () -> clearSky, v -> clearSky = v));
         }));
-        cards.add(new ModCard("Crit Multiplier", "Spawn 1x to 5x extra crit particles", 12, 2, () -> critParticleMultiplier > 1, v -> critParticleMultiplier = v ? 3 : 1, null, null, null, () -> {
+        cards.add(new ModCard("Crit Multiplier", "Spawn 1x to 5x extra crit particles", 12, 4, () -> critParticleMultiplier > 1, v -> critParticleMultiplier = v ? 3 : 1, null, null, null, () -> {
             activeSubSettings.clear();
             activeSubSettings.add(SubSetting.slider("Crit Multiplier", 1f, 5f, () -> critParticleMultiplier, v -> critParticleMultiplier = Math.round(v), () -> critParticleMultiplier + "x"));
         }));
-        cards.add(new ModCard("Particle Control", "Resize particles & vanilla density", 12, 2, () -> particleScaleEnabled, v -> particleScaleEnabled = v, null, null, null, () -> {
+        cards.add(new ModCard("Particle Control", "Resize particles & vanilla density", 12, 4, () -> particleScaleEnabled, v -> particleScaleEnabled = v, null, null, null, () -> {
             activeSubSettings.clear();
             activeSubSettings.add(SubSetting.slider("Particle Scale", 0.1f, 2.0f, () -> globalParticleScale, v -> globalParticleScale = v, () -> String.format("%.2fx", globalParticleScale)));
             String[] parts = {"All", "Decreased", "Minimal"};
             activeSubSettings.add(SubSetting.cycle("Density", () -> parts[particleMode], () -> particleMode = (particleMode + 2) % 3, () -> particleMode = (particleMode + 1) % 3));
         }));
-        cards.add(new ModCard("Block Highlight", "Show targeted block name & border", 3, 2, () -> blockHighlightOverlay, v -> blockHighlightOverlay = v, null, null, null, () -> {
+        cards.add(new ModCard("Block Highlight", "Show targeted block name & border", 3, 4, () -> blockHighlightOverlay, v -> blockHighlightOverlay = v, null, null, null, () -> {
             activeSubSettings.clear();
             activeSubSettings.add(SubSetting.cycle("Box Color", () -> blockHighlightRgb ? "RGB" : colorName(blockHighlightColor), () -> blockHighlightColor = PALETTE[0], () -> { blockHighlightRgb = false; blockHighlightColor = nextColor(blockHighlightColor); }));
             activeSubSettings.add(SubSetting.toggle("RGB Rainbow", () -> blockHighlightRgb, v -> blockHighlightRgb = v));
         }));
-        cards.add(new ModCard("Scroll Zoom (C)", "Smooth cinematic zoom + mouse wheel", 11, 2, () -> zoomSmooth, v -> zoomSmooth = v, null, null, null, () -> {
+        cards.add(new ModCard("Scroll Zoom (C)", "Smooth cinematic zoom + mouse wheel", 11, 4, () -> zoomSmooth, v -> zoomSmooth = v, null, null, null, () -> {
             activeSubSettings.clear();
             activeSubSettings.add(SubSetting.toggle("Smooth Zoom Curve", () -> zoomSmooth, v -> zoomSmooth = v));
             activeSubSettings.add(SubSetting.slider("Default Zoom FOV", 10f, 50f, () -> zoomDefaultFov, v -> zoomDefaultFov = v, () -> (int) zoomDefaultFov + " FOV"));
             String[] fovs = {"Vanilla", "70", "90", "100", "110"};
             activeSubSettings.add(SubSetting.cycle("Base FOV", () -> fovs[fovPreset], () -> fovPreset = (fovPreset + 4) % 5, () -> fovPreset = (fovPreset + 1) % 5));
         }));
-        cards.add(new ModCard("Custom Crosshair", "Cross, Dot, Circle & RGB crosshair", 15, 2, () -> customCrosshair, v -> customCrosshair = v, null, null, null, () -> {
+        cards.add(new ModCard("Custom Crosshair", "Cross, Dot, Circle & RGB crosshair", 15, 4, () -> customCrosshair, v -> customCrosshair = v, null, null, null, () -> {
             activeSubSettings.clear();
             String[] cs = {"Cross", "Dot", "Square/Circle"};
             activeSubSettings.add(SubSetting.cycle("Shape", () -> cs[crosshairStyle], () -> crosshairStyle = (crosshairStyle + 2) % 3, () -> crosshairStyle = (crosshairStyle + 1) % 3));
@@ -248,14 +333,14 @@ public class SolsticeLunarGui extends Screen {
             activeSubSettings.add(SubSetting.toggle("RGB Crosshair", () -> crosshairRgb, v -> crosshairRgb = v));
         }));
         // ==================== 3 = STANDALONE HUD & UI MODULES ====================
-        cards.add(new ModCard("Health Indicator", "Customizable 20/20 HP pill", 7, 3, () -> healthIndicator, v -> healthIndicator = v, null, null, null, () -> {
+        cards.add(new ModCard("Health Indicator", "Customizable 20/20 HP pill", 7, 5, () -> healthIndicator, v -> healthIndicator = v, null, null, null, () -> {
             activeSubSettings.clear();
             activeSubSettings.add(SubSetting.toggle("Show as Percentage %", () -> healthShowPercent, v -> healthShowPercent = v));
             activeSubSettings.add(SubSetting.toggle("Show Pill Background", () -> healthShowBg, v -> healthShowBg = v));
             activeSubSettings.add(SubSetting.cycle("Text Color", () -> colorName(healthColor), () -> healthColor = 0xFF55FF55, () -> healthColor = nextColor(healthColor)));
             activeSubSettings.add(SubSetting.slider("Health Scale", 0.5f, 2.0f, () -> healthScale, v -> healthScale = v, () -> String.format("%.2fx", healthScale)));
         }));
-        cards.add(new ModCard("Entity Health Bar", "HP bar for Mobs, Animals & Players", 7, 3, () -> entityHealthHud, v -> entityHealthHud = v, null, null, null, () -> {
+        cards.add(new ModCard("Entity Health Bar", "HP bar for Mobs, Animals & Players", 7, 5, () -> entityHealthHud, v -> entityHealthHud = v, null, null, null, () -> {
             activeSubSettings.clear();
             activeSubSettings.add(SubSetting.toggle("Show Other Players' Tiers", () -> showOtherPlayerTiers, v -> showOtherPlayerTiers = v));
             String[] tiers = {"LT5", "HT5", "LT4", "HT4", "LT3", "HT3", "LT2", "HT2", "LT1", "HT1"};
@@ -264,25 +349,25 @@ public class SolsticeLunarGui extends Screen {
                 otherPlayerTier = tiers[idx];
             }));
         }));
-        cards.add(new ModCard("Saturation HUD", "Customizable Sat 5/20 pill", 14, 3, () -> hudSaturation, v -> hudSaturation = v, null, null, null, () -> {
+        cards.add(new ModCard("Saturation HUD", "Customizable Sat 5/20 pill", 14, 5, () -> hudSaturation, v -> hudSaturation = v, null, null, null, () -> {
             activeSubSettings.clear();
             activeSubSettings.add(SubSetting.toggle("Show /20 Max Value", () -> satShowMax, v -> satShowMax = v));
             activeSubSettings.add(SubSetting.toggle("Show Pill Background", () -> satShowBg, v -> satShowBg = v));
             activeSubSettings.add(SubSetting.cycle("Text Color", () -> colorName(satColor), () -> satColor = 0xFFFFD600, () -> satColor = nextColor(satColor)));
             activeSubSettings.add(SubSetting.slider("Saturation Scale", 0.5f, 2.0f, () -> satScale, v -> satScale = v, () -> String.format("%.2fx", satScale)));
         }));
-        cards.add(new ModCard("AppleSkin Preview", "Show +Hunger & +Sat on held food", 3, 3, () -> appleSkinPreview, v -> appleSkinPreview = v, null, null, null, () -> {
+        cards.add(new ModCard("AppleSkin Preview", "Show +Hunger & +Sat on held food", 3, 5, () -> appleSkinPreview, v -> appleSkinPreview = v, null, null, null, () -> {
             activeSubSettings.clear();
             activeSubSettings.add(SubSetting.toggle("Enable Food Preview", () -> appleSkinPreview, v -> appleSkinPreview = v));
         }));
-        cards.add(new ModCard("Solstice Logo", "Top-left brand watermark & [S] icon", 16, 3, () -> solsticeLogo, v -> solsticeLogo = v, null, null, null, () -> {
+        cards.add(new ModCard("Solstice Logo", "Top-left brand watermark & [S] icon", 16, 5, () -> solsticeLogo, v -> solsticeLogo = v, null, null, null, () -> {
             activeSubSettings.clear();
             activeSubSettings.add(SubSetting.cycle("Logo Color", () -> logoRgb ? "RGB" : colorName(logoColor), () -> logoColor = PALETTE[0], () -> { logoRgb = false; logoColor = nextColor(logoColor); }));
             activeSubSettings.add(SubSetting.toggle("Smooth RGB Rainbow", () -> logoRgb, v -> logoRgb = v));
             activeSubSettings.add(SubSetting.toggle("Show [S] Box Icon", () -> logoShowIcon, v -> logoShowIcon = v));
             activeSubSettings.add(SubSetting.slider("Logo Scale", 0.5f, 2.0f, () -> logoScale, v -> logoScale = v, () -> String.format("%.2fx", logoScale)));
         }));
-        cards.add(new ModCard("FPS Display", "Independent FPS counter & scale bar", 19, 3, () -> hudFps, v -> hudFps = v, null, null, null, () -> {
+        cards.add(new ModCard("FPS Display", "Independent FPS counter & scale bar", 19, 5, () -> hudFps, v -> hudFps = v, null, null, null, () -> {
             activeSubSettings.clear();
             String[] bgs = {"Transparent", "Dark + Bar", "Clean Dark"};
             activeSubSettings.add(SubSetting.cycle("Background", () -> bgs[fpsBgMode], () -> fpsBgMode = (fpsBgMode + 2) % 3, () -> fpsBgMode = (fpsBgMode + 1) % 3));
@@ -290,14 +375,14 @@ public class SolsticeLunarGui extends Screen {
             activeSubSettings.add(SubSetting.toggle("Brackets [100 FPS]", () -> hudFpsBrackets, v -> hudFpsBrackets = v));
             activeSubSettings.add(SubSetting.slider("FPS Scale", 0.5f, 2.0f, () -> fpsScale, v -> fpsScale = v, () -> String.format("%.2fx", fpsScale)));
         }));
-        cards.add(new ModCard("CPS Counter", "Independent LMB/RMB CPS display", 19, 3, () -> hudCps, v -> hudCps = v, null, null, null, () -> {
+        cards.add(new ModCard("CPS Counter", "Independent LMB/RMB CPS display", 19, 5, () -> hudCps, v -> hudCps = v, null, null, null, () -> {
             activeSubSettings.clear();
             String[] bgs = {"Transparent", "Dark + Bar", "Clean Dark"};
             activeSubSettings.add(SubSetting.cycle("Background", () -> bgs[cpsBgMode], () -> cpsBgMode = (cpsBgMode + 2) % 3, () -> cpsBgMode = (cpsBgMode + 1) % 3));
             activeSubSettings.add(SubSetting.cycle("Text Color", () -> colorName(cpsColor), () -> cpsColor = PALETTE[0], () -> cpsColor = nextColor(cpsColor)));
             activeSubSettings.add(SubSetting.slider("CPS Scale", 0.5f, 2.0f, () -> cpsScale, v -> cpsScale = v, () -> String.format("%.2fx", cpsScale)));
         }));
-        cards.add(new ModCard("Coordinates & Biome", "XYZ location & live Biome display", 4, 3, () -> hudCoords, v -> hudCoords = v, null, null, null, () -> {
+        cards.add(new ModCard("Coordinates & Biome", "XYZ location & live Biome display", 4, 5, () -> hudCoords, v -> hudCoords = v, null, null, null, () -> {
             activeSubSettings.clear();
             String[] bgs = {"Transparent", "Dark + Bar", "Clean Dark"};
             activeSubSettings.add(SubSetting.toggle("Show Biome Name", () -> hudCoordsBiome, v -> hudCoordsBiome = v));
@@ -305,11 +390,11 @@ public class SolsticeLunarGui extends Screen {
             activeSubSettings.add(SubSetting.cycle("Text Color", () -> colorName(coordsColor), () -> coordsColor = PALETTE[0], () -> coordsColor = nextColor(coordsColor)));
             activeSubSettings.add(SubSetting.slider("Coords Scale", 0.5f, 2.0f, () -> coordsScale, v -> coordsScale = v, () -> String.format("%.2fx", coordsScale)));
         }));
-        cards.add(new ModCard("Compass Bar", "Top direction & yaw degree compass", 4, 3, () -> compassHud, v -> compassHud = v, null, null, null, () -> {
+        cards.add(new ModCard("Compass Bar", "Top direction & yaw degree compass", 4, 5, () -> compassHud, v -> compassHud = v, null, null, null, () -> {
             activeSubSettings.clear();
             activeSubSettings.add(SubSetting.slider("Compass Scale", 0.5f, 2.0f, () -> compassScale, v -> compassScale = v, () -> String.format("%.2fx", compassScale)));
         }));
-        cards.add(new ModCard("Server IP, Ping & TPS", "Draggable Server IP, Ping & 20 TPS", 19, 3, () -> hudServerIp, v -> hudServerIp = v, null, null, null, () -> {
+        cards.add(new ModCard("Server IP, Ping & TPS", "Draggable Server IP, Ping & 20 TPS", 19, 5, () -> hudServerIp, v -> hudServerIp = v, null, null, null, () -> {
             activeSubSettings.clear();
             String[] bgs = {"Transparent", "Dark + Bar", "Clean Dark"};
             activeSubSettings.add(SubSetting.toggle("Show Ping (ms)", () -> hudPing, v -> hudPing = v));
@@ -318,7 +403,7 @@ public class SolsticeLunarGui extends Screen {
             activeSubSettings.add(SubSetting.cycle("Text Color", () -> colorName(ipColor), () -> ipColor = PALETTE[0], () -> ipColor = nextColor(ipColor)));
             activeSubSettings.add(SubSetting.slider("IP HUD Scale", 0.5f, 2.0f, () -> ipScale, v -> ipScale = v, () -> String.format("%.2fx", ipScale)));
         }));
-        cards.add(new ModCard("Uku Armor HUD", "Vertical/Horizontal, %, bars & sound", 8, 3, () -> armorHud, v -> armorHud = v, "armor", () -> keyArmorHud, k -> keyArmorHud = k, () -> {
+        cards.add(new ModCard("Uku Armor HUD", "Vertical/Horizontal, %, bars & sound", 8, 5, () -> armorHud, v -> armorHud = v, "armor", () -> keyArmorHud, k -> keyArmorHud = k, () -> {
             activeSubSettings.clear();
             String[] bgs = {"Transparent", "Dark Box", "Outlined"};
             String[] dm = {"Numbers", "Percent %", "Vanilla Bar"};
@@ -328,7 +413,7 @@ public class SolsticeLunarGui extends Screen {
             activeSubSettings.add(SubSetting.toggle("Low Durability Sound", () -> armorLowSound, v -> armorLowSound = v));
             activeSubSettings.add(SubSetting.slider("Armor HUD Scale", 0.5f, 2.0f, () -> armorScale, v -> armorScale = v, () -> String.format("%.2fx", armorScale)));
         }));
-        cards.add(new ModCard("Keystrokes", "WASD + LMB/RMB overlay & scale bar", 20, 3, () -> keystrokesHud, v -> keystrokesHud = v, "ks", () -> keyKeystrokes, k -> keyKeystrokes = k, () -> {
+        cards.add(new ModCard("Keystrokes", "WASD + LMB/RMB overlay & scale bar", 20, 5, () -> keystrokesHud, v -> keystrokesHud = v, "ks", () -> keyKeystrokes, k -> keyKeystrokes = k, () -> {
             activeSubSettings.clear();
             String[] bgs = {"Transparent", "Dark Box"};
             activeSubSettings.add(SubSetting.cycle("Box Background", () -> bgs[keystrokesBgMode], () -> keystrokesBgMode = 1 - keystrokesBgMode, () -> keystrokesBgMode = 1 - keystrokesBgMode));
@@ -336,56 +421,56 @@ public class SolsticeLunarGui extends Screen {
             activeSubSettings.add(SubSetting.toggle("Show CPS on Buttons", () -> keystrokesShowCps, v -> keystrokesShowCps = v));
             activeSubSettings.add(SubSetting.slider("Keystrokes Scale", 0.5f, 2.0f, () -> keystrokesScale, v -> keystrokesScale = v, () -> String.format("%.2fx", keystrokesScale)));
         }));
-        cards.add(new ModCard("Potion Timers", "Real potion icons + 01:00 timer", 18, 3, () -> potionHud, v -> potionHud = v, "pot", () -> keyPotionHud, k -> keyPotionHud = k, () -> {
+        cards.add(new ModCard("Potion Timers", "Real potion icons + 01:00 timer", 18, 5, () -> potionHud, v -> potionHud = v, "pot", () -> keyPotionHud, k -> keyPotionHud = k, () -> {
             activeSubSettings.clear();
             activeSubSettings.add(SubSetting.toggle("Icon + Timer Only (Lunar)", () -> potionIconOnly, v -> potionIconOnly = v));
             activeSubSettings.add(SubSetting.toggle("Show Background", () -> potionBg, v -> potionBg = v));
             activeSubSettings.add(SubSetting.cycle("Timer Text Color", () -> colorName(potionColor), () -> potionColor = PALETTE[0], () -> potionColor = nextColor(potionColor)));
             activeSubSettings.add(SubSetting.slider("Potion HUD Scale", 0.5f, 2.0f, () -> potionScale, v -> potionScale = v, () -> String.format("%.2fx", potionScale)));
         }));
-        cards.add(new ModCard("Xaero Minimap", "High-res terrain, water & N/S/E/W map", 17, 3, () -> minimapEnabled, v -> minimapEnabled = v, "map", () -> keyMinimap, k -> keyMinimap = k, () -> {
+        cards.add(new ModCard("Xaero Minimap", "High-res terrain, water & N/S/E/W map", 17, 5, () -> minimapEnabled, v -> minimapEnabled = v, "map", () -> keyMinimap, k -> keyMinimap = k, () -> {
             activeSubSettings.clear();
             activeSubSettings.add(SubSetting.slider("Map Size (px)", 64f, 128f, () -> minimapSize, v -> minimapSize = Math.round(v), () -> minimapSize + "px"));
             activeSubSettings.add(SubSetting.slider("Minimap Scale", 0.5f, 2.0f, () -> minimapScale, v -> minimapScale = v, () -> String.format("%.2fx", minimapScale)));
             activeSubSettings.add(SubSetting.toggle("Show Coords Under Map", () -> minimapShowCoords, v -> minimapShowCoords = v));
         }));
-        cards.add(new ModCard("Target HUD", "Opponent HP bar & name on hit", 7, 3, () -> targetHudEnabled, v -> targetHudEnabled = v, null, null, null, () -> {
+        cards.add(new ModCard("Target HUD", "Opponent HP bar & name on hit", 7, 5, () -> targetHudEnabled, v -> targetHudEnabled = v, null, null, null, () -> {
             activeSubSettings.clear();
             activeSubSettings.add(SubSetting.toggle("Show Background", () -> targetHudBg, v -> targetHudBg = v));
             activeSubSettings.add(SubSetting.slider("Target HUD Scale", 0.5f, 2.0f, () -> targetScale, v -> targetScale = v, () -> String.format("%.2fx", targetScale)));
         }));
-        cards.add(new ModCard("Reach Display", "Exact hit reach distance HUD", 7, 3, () -> hudReach, v -> hudReach = v, null, null, null, () -> {
+        cards.add(new ModCard("Reach Display", "Exact hit reach distance HUD", 7, 5, () -> hudReach, v -> hudReach = v, null, null, null, () -> {
             activeSubSettings.clear();
             activeSubSettings.add(SubSetting.slider("Reach HUD Scale", 0.5f, 2.0f, () -> reachScale, v -> reachScale = v, () -> String.format("%.2fx", reachScale)));
         }));
-        cards.add(new ModCard("Combo Counter", "Live consecutive hit combo HUD", 7, 3, () -> hudCombo, v -> hudCombo = v, null, null, null, () -> {
+        cards.add(new ModCard("Combo Counter", "Live consecutive hit combo HUD", 7, 5, () -> hudCombo, v -> hudCombo = v, null, null, null, () -> {
             activeSubSettings.clear();
             activeSubSettings.add(SubSetting.slider("Combo HUD Scale", 0.5f, 2.0f, () -> comboScale, v -> comboScale = v, () -> String.format("%.2fx", comboScale)));
         }));
-        cards.add(new ModCard("Totems & XP HUD", "Totem of Undying & XP bottle count", 3, 3, () -> hudTotems, v -> hudTotems = v, null, null, null, () -> {
+        cards.add(new ModCard("Totems & XP HUD", "Totem of Undying & XP bottle count", 3, 5, () -> hudTotems, v -> hudTotems = v, null, null, null, () -> {
             activeSubSettings.clear();
             activeSubSettings.add(SubSetting.toggle("Show XP Bottles", () -> hudXpBottles, v -> hudXpBottles = v));
             activeSubSettings.add(SubSetting.slider("Totem HUD Scale", 0.5f, 2.0f, () -> totemScale, v -> totemScale = v, () -> String.format("%.2fx", totemScale)));
         }));
-        cards.add(new ModCard("Item Icon Bar", "GApple, Pearl & Arrow visual counter", 3, 3, () -> hudItemCounter, v -> hudItemCounter = v, null, null, null, () -> {
+        cards.add(new ModCard("Item Icon Bar", "GApple, Pearl & Arrow visual counter", 3, 5, () -> hudItemCounter, v -> hudItemCounter = v, null, null, null, () -> {
             activeSubSettings.clear();
             activeSubSettings.add(SubSetting.slider("Item Bar Scale", 0.5f, 2.0f, () -> itemCountScale, v -> itemCountScale = v, () -> String.format("%.2fx", itemCountScale)));
         }));
-        cards.add(new ModCard("Offhand Mirror", "Show offhand item next to crosshair", 9, 3, () -> hudOffhandMirror, v -> hudOffhandMirror = v, null, null, null, () -> {
+        cards.add(new ModCard("Offhand Mirror", "Show offhand item next to crosshair", 9, 5, () -> hudOffhandMirror, v -> hudOffhandMirror = v, null, null, null, () -> {
             activeSubSettings.clear();
             activeSubSettings.add(SubSetting.slider("Offhand Scale", 0.5f, 2.0f, () -> offhandScale, v -> offhandScale = v, () -> String.format("%.2fx", offhandScale)));
         }));
-        cards.add(new ModCard("Day & IST Clock", "World Day counter & Punjab/India time", 10, 3, () -> hudClockIst, v -> hudClockIst = v, null, null, null, () -> {
+        cards.add(new ModCard("Day & IST Clock", "World Day counter & Punjab/India time", 10, 5, () -> hudClockIst, v -> hudClockIst = v, null, null, null, () -> {
             activeSubSettings.clear();
             activeSubSettings.add(SubSetting.toggle("World Day Counter", () -> hudDayCounter, v -> hudDayCounter = v));
             activeSubSettings.add(SubSetting.slider("Clock Scale", 0.5f, 2.0f, () -> clockScale, v -> clockScale = v, () -> String.format("%.2fx", clockScale)));
         }));
-        cards.add(new ModCard("Playtime & Timer", "Session playtime & resettable timer", 10, 3, () -> hudPlaytime, v -> { hudPlaytime = v; hudStopwatch = v; }, "sw", () -> keyStopwatch, k -> keyStopwatch = k, () -> {
+        cards.add(new ModCard("Playtime & Timer", "Session playtime & resettable timer", 10, 5, () -> hudPlaytime, v -> { hudPlaytime = v; hudStopwatch = v; }, "sw", () -> keyStopwatch, k -> keyStopwatch = k, () -> {
             activeSubSettings.clear();
             activeSubSettings.add(SubSetting.toggle("Show Stopwatch Timer", () -> hudStopwatch, v -> hudStopwatch = v));
             activeSubSettings.add(SubSetting.slider("Timer Scale", 0.5f, 2.0f, () -> playScale, v -> playScale = v, () -> String.format("%.2fx", playScale)));
         }));
-        cards.add(new ModCard("UI & Menu Toggles", "Scoreboard, Tab, BossBar, ActionBar & Menu", 5, 3, () -> customMainMenu, v -> customMainMenu = v, null, null, null, () -> {
+        cards.add(new ModCard("UI & Menu Toggles", "Scoreboard, Tab, BossBar, ActionBar & Menu", 5, 5, () -> customMainMenu, v -> customMainMenu = v, null, null, null, () -> {
             activeSubSettings.clear();
             activeSubSettings.add(SubSetting.toggle("Custom Solstice Main Menu", () -> customMainMenu, v -> customMainMenu = v));
             activeSubSettings.add(SubSetting.toggle("Show Right Scoreboard", () -> showScoreboard, v -> showScoreboard = v));
@@ -450,19 +535,19 @@ public class SolsticeLunarGui extends Screen {
 
         int sideW = 86;
         g.fill(px + 1, py + 27, px + sideW, py + ph - 1, 0x990E121A);
-        String[] cats = {"ALL MODS", "PVP", "VISUALS", "HUD"};
+        String[] cats = {"ALL MODS", "SWORD", "MACE", "CPVP", "VISUALS", "HUD"};
         for (int i = 0; i < cats.length; i++) {
             int cy = py + 32 + i * 20;
             boolean sel = (topTab == 0 && catFilter == i);
-            g.fill(px + 6, cy, px + sideW - 6, cy + 17, sel ? 0xCC222836 : 0x44161A22);
-            if (sel) g.fill(px + 6, cy, px + 8, cy + 17, theme);
-            g.drawString(this.font, cats[i], px + 11, cy + 5, sel ? 0xFFFFFFFF : 0xFF9AA0AA, false);
+            g.fill(px + 6, cy, px + sideW - 6, cy + 14, sel ? 0xCC222836 : 0x44161A22);
+            if (sel) g.fill(px + 6, cy, px + 8, cy + 14, theme);
+            g.drawString(this.font, cats[i], px + 11, cy + 3, sel ? 0xFFFFFFFF : 0xFF9AA0AA, false);
         }
 
-        g.drawString(this.font, "PROFILES", px + 8, py + 116, 0xFF778090, false);
+        g.drawString(this.font, "PROFILES", px + 8, py + 130, 0xFF778090, false);
         String[] profs = {"Default", "UHC", "Crystal PvP", "BedWars"};
         for (int i = 0; i < profs.length; i++) {
-            int py2 = py + 127 + i * 18;
+            int py2 = py + 140 + i * 16;
             boolean pSel = SolsticeConfig.activeProfile.equals(profs[i]);
             g.fill(px + 6, py2, px + sideW - 6, py2 + 15, pSel ? 0xCC1E5F9E : 0x44161A22);
             g.drawString(this.font, profs[i], px + 10, py2 + 4, pSel ? 0xFFFFFFFF : 0xFFAAAAAA, false);
@@ -682,8 +767,8 @@ public class SolsticeLunarGui extends Screen {
         }
 
         int sideW = 86;
-        for (int i = 0; i < 4; i++) {
-            int cy = py + 32 + i * 20;
+        for (int i = 0; i < 6; i++) {
+            int cy = py + 30 + i * 16;
             if (mx >= px + 6 && mx <= px + sideW - 6 && my >= cy && my <= cy + 17) { topTab = 0; catFilter = i; scrollY = targetScrollY = 0; playUiClick(true); return true; }
         }
         String[] profs = {"Default", "UHC", "Crystal PvP", "BedWars"};
