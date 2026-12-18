@@ -1,0 +1,24 @@
+{
+  "required": true,
+  "package": "solstice.made.by.rajwaterx_.client.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "ExampleClientMixin",
+    "FreelookEntityMixin",
+    "FreelookCameraMixin",
+    "TimeChangerMixin",
+    "WeatherChangerMixin",
+    "ZoomScrollMixin",
+    "FullbrightMixin",
+    "HandScaleMixin",
+    "ParticleScaleMixin",
+    "HurtCamMixin",
+    "BossBarMixin",
+    "TabListMixin",
+    "ScoreboardMixin",
+    "PlayerSkinMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

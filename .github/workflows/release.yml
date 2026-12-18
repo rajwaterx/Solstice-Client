@@ -1,0 +1,37 @@
+name: Build & Release Solstice Client
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build Mod JAR
+        run: ./gradlew build
+
+      - name: Create GitHub Release with JAR
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ github.run_number }}.0
+          name: Solstice Client v${{ github.run_number }}.0
+          body: "Automated build of Solstice Client for Minecraft 1.21.11 (Made by rajwaterx)."
+          files: build/libs/solstice-client-1.0.0.jar
+          make_latest: true

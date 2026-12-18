@@ -1,0 +1,38 @@
+{
+	"schemaVersion": 1,
+	"id": "solstice-client",
+	"version": "${version}",
+	"name": "Solstice Client",
+	"description": "Solstice PvP Client for 1.21.11 Fabric — Made by rajwaterx",
+	"authors": [
+	  "rajwaterx"
+	  ],
+	"contact": {
+		"homepage": "https://fabricmc.net/",
+		"sources": "https://github.com/FabricMC/fabric-example-mod"
+	},
+	"license": "CC0-1.0",
+	"icon": "assets/solstice-client/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"solstice.made.by.rajwaterx_.SolsticeClient"
+		],
+		"client": [
+			"solstice.made.by.rajwaterx_.client.SolsticeClientClient"
+		]
+	},
+	"mixins": [
+		"solstice-client.mixins.json",
+		{
+			"config": "solstice-client.client.mixins.json",
+			"environment": "client"
+		}
+	],
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~1.21.11",
+		"java": ">=21",
+		"fabric-api": "*"
+	}
+}
