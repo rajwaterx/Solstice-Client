@@ -25,7 +25,7 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
 
       - name: Build Mod JAR
-        run: ./gradlew build
+        run: chmod +x gradlew && ./gradlew remapJar
 
       - name: Publish GitHub Release
         env:
