@@ -27,11 +27,12 @@ jobs:
       - name: Build Mod JAR
         run: ./gradlew build
 
-      - name: Create GitHub Release with JAR
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: v${{ github.run_number }}.0
-          name: Solstice Client v${{ github.run_number }}.0
-          body: "Automated build of Solstice Client for Minecraft 1.21.11 (Made by rajwaterx)."
-          files: build/libs/solstice-client-1.0.0.jar
-          make_latest: true
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="v${{ github.run_number }}.0"
+          gh release create "$TAG" build/libs/solstice-client-1.0.0.jar \
+            --title "Solstice Client $TAG" \
+            --notes "Automated cloud release of Solstice Client for Minecraft 1.21.11 (Made by rajwaterx)." \
+            --latest
