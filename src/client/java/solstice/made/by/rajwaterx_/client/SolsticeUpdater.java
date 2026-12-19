@@ -4,6 +4,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 
 import java.io.File;
@@ -12,9 +13,10 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.nio.file.Path;
 
 public class SolsticeUpdater {
-    public static final String CURRENT_VERSION = "v8.0";
+    public static final String CURRENT_VERSION = "v19.0";
     private static final String REPO_API = "https://github.com";
 
     public static volatile boolean updateAvailable = false;
@@ -25,14 +27,19 @@ public class SolsticeUpdater {
     public static volatile String statusText = "";
 
     public static void checkForUpdatesAsync() {
+        statusText = "Checking...";
         new Thread(() -> {
             try {
                 HttpURLConnection conn = (HttpURLConnection) new URL(REPO_API).openConnection();
                 conn.setRequestProperty("Accept", "application/vnd.github+json");
                 conn.setRequestProperty("User-Agent", "Solstice-Client-Updater");
-                conn.setConnectTimeout(5000);
-                conn.setReadTimeout(5000);
-                if (conn.getResponseCode() != 200) return;
+                conn.setConnectTimeout(6000);
+                conn.setReadTimeout(6000);
+                int code = conn.getResponseCode();
+                if (code != 200) {
+                    statusText = "Check Err " + code;
+                    return;
+                }
 
                 JsonObject json = JsonParser.parseReader(new InputStreamReader(conn.getInputStream())).getAsJsonObject();
                 String tag = json.has("tag_name") ? json.get("tag_name").getAsString() : "";
@@ -48,18 +55,39 @@ public class SolsticeUpdater {
                         }
                     }
                 }
-                if (!tag.isEmpty() && !tag.equalsIgnoreCase(CURRENT_VERSION) && !jarUrl.isEmpty()) {
+                if (!tag.isEmpty() && !jarUrl.isEmpty()) {
                     latestTag = tag;
                     downloadUrl = jarUrl;
                     updateAvailable = true;
                     statusText = "Update " + tag + " Ready!";
+                } else {
+                    statusText = "Up to Date";
                 }
-            } catch (Exception ignored) {}
+            } catch (Exception e) {
+                statusText = "Offline";
+            }
         }, "Solstice-Update-Checker").start();
     }
 
+    private static File resolveActualModJar() {
+        try {
+            var modOpt = FabricLoader.getInstance().getModContainer("solstice-client");
+            if (modOpt.isPresent()) {
+                for (Path p : modOpt.get().getOrigin().getPaths()) {
+                    File f = p.toFile();
+                    if (f.isFile() && f.getName().endsWith(".jar")) return f;
+                }
+            }
+        } catch (Exception ignored) {}
+        return new File(Minecraft.getInstance().gameDirectory, "mods/solstice-client-1.0.0.jar");
+    }
+
     public static void downloadAndInstallAsync() {
-        if (isDownloading || downloadUrl.isEmpty()) return;
+        if (isDownloading) return;
+        if (downloadUrl.isEmpty()) {
+            checkForUpdatesAsync();
+            return;
+        }
         isDownloading = true;
         statusText = "Downloading " + latestTag + "...";
         new Thread(() -> {
@@ -68,12 +96,11 @@ public class SolsticeUpdater {
                 conn.setRequestProperty("User-Agent", "Solstice-Client-Updater");
                 conn.setInstanceFollowRedirects(true);
                 conn.setConnectTimeout(10000);
-                conn.setReadTimeout(15000);
+                conn.setReadTimeout(20000);
 
-                File modsDir = new File(Minecraft.getInstance().gameDirectory, "mods");
-                modsDir.mkdirs();
-                File tempJar = new File(modsDir, "solstice-client-update.tmp");
-                File targetJar = new File(modsDir, "solstice-client-1.0.0.jar");
+                File targetJar = resolveActualModJar();
+                targetJar.getParentFile().mkdirs();
+                File tempJar = new File(targetJar.getParentFile(), "solstice-client-update.tmp");
 
                 try (InputStream in = conn.getInputStream(); FileOutputStream out = new FileOutputStream(tempJar)) {
                     byte[] buf = new byte[8192];
@@ -81,18 +108,17 @@ public class SolsticeUpdater {
                     while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
                 }
 
-                // Replace old jar cleanly (works directly on Android/Linux; stages on Windows)
                 if (targetJar.exists()) targetJar.delete();
                 if (tempJar.renameTo(targetJar)) {
                     updateInstalled = true;
                     statusText = "Updated! Restart MC";
                 } else {
                     targetJar.deleteOnExit();
-                    statusText = "Staged! Restart MC";
                     updateInstalled = true;
+                    statusText = "Staged! Restart MC";
                 }
             } catch (Exception e) {
-                statusText = "Update Failed";
+                statusText = "Download Failed";
             } finally {
                 isDownloading = false;
             }
