@@ -79,6 +79,7 @@ public class SolsticeClientClient implements ClientModInitializer {
     public static int autoGgMsgIndex = 0;
     private static long lastAutoGgMs = 0L;
     public static String macro1 = "gg", macro2 = "wp!", macro3 = "/hub", macro4 = "gl hf!";
+    public static final java.util.List<String> customMacros = new java.util.ArrayList<>(java.util.List.of("gg", "wp!", "/hub", "gl hf!", "nice fight!"));
     public static ServerData lastServerData = null;
 
     public static boolean betterSounds = true, killSoundsEnabled = true, mendingAlert = true;
@@ -365,10 +366,9 @@ public class SolsticeClientClient implements ClientModInitializer {
             if (client.player == null || client.options == null) return;
             SwordPvpManager.tick(client);
             MacePvpManager.tick(client);
-            if (macroRepeatActive && (System.currentTimeMillis() - lastMacroSendMs) >= (long)(macroIntervalSec * 1000L)) {
+            if (macroRepeatActive && !customMacros.isEmpty() && (System.currentTimeMillis() - lastMacroSendMs) >= (long)(macroIntervalSec * 1000L)) {
                 lastMacroSendMs = System.currentTimeMillis();
-                String[] mArr = {macro1, macro2, macro3, macro4};
-                sendChatMacro(mArr[activeMacroSlot % 4]);
+                sendChatMacro(customMacros.get(activeMacroSlot % customMacros.size()));
             }
             if (client.getCurrentServer() != null) lastServerData = client.getCurrentServer();
 
@@ -491,30 +491,38 @@ public class SolsticeClientClient implements ClientModInitializer {
                 var camPos = cam.position();
                 float pt = tickCounter.getGameTimeDeltaPartialTick(true);
                 for (net.minecraft.world.entity.Entity e : mc.level.entitiesForRendering()) {
-                    if (!(e instanceof LivingEntity le) || le == mc.player || !le.isAlive() || le.isInvisible()) continue;
-                    double distSq = le.distanceToSqr(mc.player);
-                    if (distSq > entityHeartRange * entityHeartRange) continue;
+                    if (!(e instanceof LivingEntity le) || le == mc.player || !le.isAlive()) continue;
+                    double dist = Math.sqrt(le.distanceToSqr(mc.player));
+                    if (dist > entityHeartRange || dist < 0.4) continue;
                     double wx = Mth.lerp(pt, le.xo, le.getX()) - camPos.x;
                     double wy = Mth.lerp(pt, le.yo, le.getY()) + le.getBbHeight() + entityHeartHeight - camPos.y;
                     double wz = Mth.lerp(pt, le.zo, le.getZ()) - camPos.z;
                     org.joml.Vector3f v = new org.joml.Vector3f((float) wx, (float) wy, (float) wz);
                     org.joml.Quaternionf inv = new org.joml.Quaternionf(cam.rotation()).conjugate();
                     v.rotate(inv);
-                    if (v.z >= -0.1f) continue;
+                    if (v.z >= -0.25f) continue;
                     double fovRad = Math.toRadians(mc.options.fov().get());
                     double f = (sh / 2.0) / Math.tan(fovRad / 2.0);
                     int sx = (int) (sw / 2.0 - (v.x / v.z) * f);
                     int sy = (int) (sh / 2.0 + (v.y / v.z) * f);
-                    if (sx < 0 || sx > sw || sy < 0 || sy > sh) continue;
-                    int heartsMax = Math.min(10, Math.max(1, (int) Math.ceil(le.getMaxHealth() / 2.0f)));
-                    int heartsNow = Math.max(0, (int) Math.ceil(le.getHealth() / 2.0f));
+                    if (sx < -40 || sx > sw + 40 || sy < -20 || sy > sh + 20) continue;
+
+                    float distScale = Mth.clamp((4.2f / (float) Math.max(2.2, dist)) * entityHeartScale, 0.35f, 1.15f);
+                    int hpNow = (int) Math.ceil(le.getHealth() + le.getAbsorptionAmount());
+                    int hpMax = (int) Math.max(1, le.getMaxHealth());
+                    int heartsMax = Math.min(10, Math.max(1, (int) Math.ceil(hpMax / 2.0f)));
+                    int heartsNow = Math.min(heartsMax, Math.max(0, (int) Math.ceil(hpNow / 2.0f)));
                     StringBuilder sb = new StringBuilder();
                     for (int i = 0; i < heartsMax; i++) sb.append(i < heartsNow ? "§c♥" : "§8♥");
-                    if (showOtherPlayerTiers && le instanceof Player) sb.append(" §f[").append(otherPlayerTier).append("]");
+                    sb.append(" §f").append(hpNow).append("/").append(hpMax);
+                    if (showOtherPlayerTiers && le instanceof Player) sb.append(" §b[").append(otherPlayerTier).append("]");
                     String hLine = sb.toString();
+                    int bw = mc.font.width(hLine) + 6;
+
                     g.pose().pushMatrix();
                     g.pose().translate(sx, sy);
-                    g.pose().scale(entityHeartScale, entityHeartScale);
+                    g.pose().scale(distScale, distScale);
+                    g.fill(-bw / 2, -2, bw / 2, 10, 0x88090B10);
                     g.drawCenteredString(mc.font, hLine, 0, 0, 0xFFFFFFFF);
                     g.pose().popMatrix();
                 }
@@ -529,18 +537,22 @@ public class SolsticeClientClient implements ClientModInitializer {
                 float dyaw = Mth.wrapDegrees(mc.player.getYRot() - prevCamYaw);
                 float dpitch = mc.player.getXRot() - prevCamPitch;
                 prevCamYaw = mc.player.getYRot(); prevCamPitch = mc.player.getXRot();
-                blurVelX = blurVelX * 0.65f + dyaw * 0.35f;
-                blurVelY = blurVelY * 0.65f + dpitch * 0.35f;
-                float speed = Math.min(1.0f, (Math.abs(blurVelX) + Math.abs(blurVelY)) / 18.0f);
+                blurVelX = blurVelX * 0.72f + dyaw * 0.28f;
+                blurVelY = blurVelY * 0.72f + dpitch * 0.28f;
+                float speed = Math.min(1.0f, (Math.abs(blurVelX) + Math.abs(blurVelY)) / 12.0f);
                 if (speed > 0.02f) {
-                    int baseA = (int) (speed * motionBlurStrength * 1.45f);
-                    int shiftX = (int) Mth.clamp(-blurVelX * 2.0f, -36f, 36f);
-                    int shiftY = (int) Mth.clamp(-blurVelY * 2.0f, -24f, 24f);
-                    for (int layer = 1; layer <= 3; layer++) {
-                        int la = baseA / (layer + 1);
-                        int lx = (shiftX * layer) / 3, ly = (shiftY * layer) / 3;
-                        g.fill(Math.max(0, lx), Math.max(0, ly), Math.min(sw, sw + lx), Math.min(sh, sh + ly), (la << 24) | 0x0E121A);
+                    int baseA = Mth.clamp((int) (speed * (motionBlurStrength * 2.4f + 35)), 18, 155);
+                    int shiftX = (int) Mth.clamp(-blurVelX * 2.6f, -48f, 48f);
+                    int shiftY = (int) Mth.clamp(-blurVelY * 2.2f, -32f, 32f);
+                    for (int layer = 1; layer <= 4; layer++) {
+                        int la = (baseA * (5 - layer)) / 10;
+                        int lx = (shiftX * layer) / 4, ly = (shiftY * layer) / 4;
+                        g.fill(Math.max(0, lx), Math.max(0, ly), Math.min(sw, sw + lx), Math.min(sh, sh + ly), (la << 24) | 0xDDE6F2);
                     }
+                    int edge = Math.max(12, (int) (speed * 28));
+                    int ea = baseA / 2;
+                    g.fillGradient(0, 0, sw, edge, (ea << 24) | 0x0B0E14, 0x000B0E14);
+                    g.fillGradient(0, sh - edge, sw, sh, 0x000B0E14, (ea << 24) | 0x0B0E14);
                 }
             }
 
@@ -698,15 +710,27 @@ public class SolsticeClientClient implements ClientModInitializer {
             }
 
             if (waypointsEnabled && !waypoints.isEmpty()) {
-                int wy = 52;
+                var cam = mc.gameRenderer.getMainCamera();
+                var camPos = cam.position();
+                double fovRad = Math.toRadians(mc.options.fov().get());
+                double f = (sh / 2.0) / Math.tan(fovRad / 2.0);
                 for (Waypoint wp : waypoints) {
-                    int dist = (int) Math.sqrt(mc.player.distanceToSqr(wp.x, wp.y, wp.z));
+                    int dist = (int) Math.sqrt(mc.player.distanceToSqr(wp.x + 0.5, wp.y + 1.0, wp.z + 0.5));
                     int wCol = waypointDistanceColors ? (dist < 25 ? 0xFF00E676 : (dist < 100 ? 0xFFFFD600 : 0xFFFF3B5C)) : wp.color;
+                    double wx = (wp.x + 0.5) - camPos.x;
+                    double wy = (wp.y + 1.5) - camPos.y;
+                    double wz = (wp.z + 0.5) - camPos.z;
+                    org.joml.Vector3f v = new org.joml.Vector3f((float) wx, (float) wy, (float) wz);
+                    v.rotate(new org.joml.Quaternionf(cam.rotation()).conjugate());
+                    if (v.z >= -0.2f) continue;
+                    int sx = Mth.clamp((int) (sw / 2.0 - (v.x / v.z) * f), 24, sw - 24);
+                    int sy = Mth.clamp((int) (sh / 2.0 + (v.y / v.z) * f), 18, sh - 24);
                     String wt = wp.name + " [" + dist + "m]";
                     int ww = mc.font.width(wt) + 8;
-                    g.fill(sw / 2 - ww / 2, wy, sw / 2 + ww / 2, wy + 11, 0x660B0C0E);
-                    g.drawCenteredString(mc.font, wt, sw / 2, wy + 2, wCol);
-                    wy += 12;
+                    g.fill(sx - 1, Math.max(0, sy - 24), sx + 1, sy, (wCol & 0x00FFFFFF) | 0x66000000);
+                    g.fill(sx - ww / 2, sy, sx + ww / 2, sy + 12, 0xAA090C12);
+                    g.fill(sx - ww / 2, sy, sx + ww / 2, sy + 1, wCol);
+                    g.drawCenteredString(mc.font, wt, sx, sy + 2, wCol);
                 }
             }
 

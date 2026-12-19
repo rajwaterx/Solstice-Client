@@ -521,8 +521,8 @@ public class SolsticeLunarGui extends Screen {
         g.drawCenteredString(this.font, "S", px + 15, py + 9, theme == 0xFFFFFFFF ? 0xFF0B0C0E : 0xFFFFFFFF);
         g.drawString(this.font, "SOLSTICE", px + 26, py + 9, 0xFFFFFFFF, true);
 
-        String[] topTabs = {"MODS", "SETTINGS", "WAYPOINTS", "MACROS", "WARDROBE"};
-        int txStart = px + 82, tabW = Math.min(54, (pw - 120) / 5);
+        String[] topTabs = {"MODS", "SETTINGS", "WAYPOINTS", "MACROS", "SKINS", "CAPES"};
+        int txStart = px + 76, tabW = Math.min(48, (pw - 112) / 6);
         for (int i = 0; i < topTabs.length; i++) {
             int tx = txStart + i * (tabW + 3);
             boolean sel = (topTab == i);
@@ -535,22 +535,14 @@ public class SolsticeLunarGui extends Screen {
 
         int sideW = 86;
         g.fill(px + 1, py + 27, px + sideW, py + ph - 1, 0x990E121A);
-        String[] cats = {"ALL MODS", "SWORD", "MACE", "CPVP", "VISUALS", "HUD"};
-        for (int i = 0; i < cats.length; i++) {
-            int cy = py + 32 + i * 20;
-            boolean sel = (topTab == 0 && catFilter == i);
-            g.fill(px + 6, cy, px + sideW - 6, cy + 14, sel ? 0xCC222836 : 0x44161A22);
-            if (sel) g.fill(px + 6, cy, px + 8, cy + 14, theme);
-            g.drawString(this.font, cats[i], px + 11, cy + 3, sel ? 0xFFFFFFFF : 0xFF9AA0AA, false);
-        }
-
-        g.drawString(this.font, "PROFILES", px + 8, py + 130, 0xFF778090, false);
+        g.drawString(this.font, "PROFILES", px + 8, py + 34, 0xFF778090, false);
         String[] profs = {"Default", "UHC", "Crystal PvP", "BedWars"};
         for (int i = 0; i < profs.length; i++) {
-            int py2 = py + 140 + i * 16;
+            int py2 = py + 47 + i * 20;
             boolean pSel = SolsticeConfig.activeProfile.equals(profs[i]);
-            g.fill(px + 6, py2, px + sideW - 6, py2 + 15, pSel ? 0xCC1E5F9E : 0x44161A22);
-            g.drawString(this.font, profs[i], px + 10, py2 + 4, pSel ? 0xFFFFFFFF : 0xFFAAAAAA, false);
+            g.fill(px + 6, py2, px + sideW - 6, py2 + 17, pSel ? 0xCC1E5F9E : 0x44161A22);
+            if (pSel) g.fill(px + 6, py2, px + 8, py2 + 17, theme);
+            g.drawString(this.font, profs[i], px + 11, py2 + 5, pSel ? 0xFFFFFFFF : 0xFFAAAAAA, false);
         }
 
         int hudBtnY = py + ph - 26;
@@ -560,14 +552,24 @@ public class SolsticeLunarGui extends Screen {
         int areaX = px + sideW + 10, areaY = py + 32, areaW = pw - sideW - 20, areaH = ph - 58;
 
         if (topTab == 0) {
-            g.fill(areaX, areaY, areaX + areaW - 54, areaY + 17, typingSearch ? 0xDD1D2432 : 0xAA141923);
-            g.fill(areaX, areaY + 16, areaX + areaW - 54, areaY + 17, typingSearch ? theme : 0x44FFFFFF);
-            String sLbl = searchQuery.isEmpty() ? (typingSearch ? "Type module name..." : "Tap here to search (" + cards.size() + " standalone modules)...") : ("Search: " + searchQuery + (typingSearch ? "_" : ""));
-            g.drawString(this.font, sLbl, areaX + 6, areaY + 5, searchQuery.isEmpty() ? 0xFF888E99 : 0xFFFFFFFF, false);
-            g.fill(areaX + areaW - 50, areaY, areaX + areaW, areaY + 17, 0xAA2A181C);
-            g.drawCenteredString(this.font, "CLEAR", areaX + areaW - 25, areaY + 5, 0xFFFFFFFF);
+            String[] cats = {"ALL", "SWORD", "MACE", "CPVP", "VISUALS", "HUD"};
+            int[] pillCols = {0xCC1E88E5, 0xCC00ACC1, 0xCC8E24AA, 0xCCE53935, 0xCC43A047, 0xCCFB8C00};
+            int cGap = 4, cwPill = (areaW - cGap * 5) / 6;
+            for (int i = 0; i < 6; i++) {
+                int cxp = areaX + i * (cwPill + cGap);
+                boolean cSel = (catFilter == i);
+                g.fill(cxp, areaY, cxp + cwPill, areaY + 16, cSel ? pillCols[i] : 0x99161B24);
+                g.drawCenteredString(this.font, cats[i], cxp + cwPill / 2, areaY + 4, cSel ? 0xFFFFFFFF : 0xFFB0B8C4);
+            }
+            int sTop = areaY + 19;
+            g.fill(areaX, sTop, areaX + areaW - 54, sTop + 16, typingSearch ? 0xDD1D2432 : 0xAA141923);
+            g.fill(areaX, sTop + 15, areaX + areaW - 54, sTop + 16, typingSearch ? theme : 0x44FFFFFF);
+            String sLbl = searchQuery.isEmpty() ? (typingSearch ? "Type module name..." : "Search (" + cards.size() + " modules)...") : ("Search: " + searchQuery + (typingSearch ? "_" : ""));
+            g.drawString(this.font, sLbl, areaX + 6, sTop + 4, searchQuery.isEmpty() ? 0xFF888E99 : 0xFFFFFFFF, false);
+            g.fill(areaX + areaW - 50, sTop, areaX + areaW, sTop + 16, 0xAA2A181C);
+            g.drawCenteredString(this.font, "CLEAR", areaX + areaW - 25, sTop + 4, 0xFFFFFFFF);
 
-            int gridY = areaY + 22, gridH = areaH - 22;
+            int gridY = areaY + 39, gridH = areaH - 39;
             g.enableScissor(areaX, gridY, areaX + areaW, gridY + gridH);
             List<ModCard> list = filteredCards();
             int cols = 3, gap = 10, cw = (areaW - gap * (cols - 1)) / cols, ch = 72;
@@ -643,43 +645,61 @@ public class SolsticeLunarGui extends Screen {
                 wy += 24;
             }
         } else if (topTab == 3) {
-            g.drawString(this.font, "Tap box to type text • SEND ONCE or LOOP:", areaX + 4, areaY + 4, 0xFFFFFFFF, true);
-            g.fill(areaX + 4, areaY + 18, areaX + 160, areaY + 36, macroRepeatActive ? 0xCC9E2A2B : 0xAA181C24);
-            g.drawCenteredString(this.font, macroRepeatActive ? ("STOP LOOP (#" + (activeMacroSlot + 1) + ")") : ("Loop Slot: #" + (activeMacroSlot + 1)), areaX + 82, areaY + 23, 0xFFFFFFFF);
-            g.fill(areaX + 168, areaY + 18, areaX + 320, areaY + 36, 0xAA181C24);
-            g.drawCenteredString(this.font, "Interval: " + String.format("%.1fs", macroIntervalSec), areaX + 244, areaY + 23, 0xFFFFFFFF);
-            String[] macs = {macro1, macro2, macro3, macro4};
-            for (int i = 0; i < macs.length; i++) {
-                int my = areaY + 42 + i * 24;
+            g.fill(areaX + 4, areaY + 2, areaX + 104, areaY + 19, 0xCC1E8E3E);
+            g.drawCenteredString(this.font, "+ ADD MACRO", areaX + 54, areaY + 7, 0xFFFFFFFF);
+            g.fill(areaX + 108, areaY + 2, areaX + 224, areaY + 19, macroRepeatActive ? 0xCC9E2A2B : 0xAA181C24);
+            g.drawCenteredString(this.font, macroRepeatActive ? ("STOP LOOP (#" + (activeMacroSlot + 1) + ")") : ("Loop: #" + (activeMacroSlot + 1)), areaX + 166, areaY + 7, 0xFFFFFFFF);
+            g.fill(areaX + 228, areaY + 2, areaX + areaW - 4, areaY + 19, 0xAA181C24);
+            g.drawCenteredString(this.font, "Every " + String.format("%.1fs", macroIntervalSec), areaX + (228 + areaW - 4) / 2, areaY + 7, 0xFFFFFFFF);
+
+            g.enableScissor(areaX, areaY + 23, areaX + areaW, areaY + areaH);
+            double maxS = Math.max(0, customMacros.size() * 23 - (areaH - 23));
+            targetScrollY = Mth.clamp(targetScrollY, 0, maxS);
+            scrollY += (targetScrollY - scrollY) * 0.35;
+            for (int i = 0; i < customMacros.size(); i++) {
+                int my = (int) (areaY + 24 + i * 23 - scrollY);
                 boolean ed = (editingMacroIdx == i);
-                g.fill(areaX + 4, my, areaX + 220, my + 20, ed ? 0xDD1D2432 : 0xAA181C24);
-                if (ed) g.fill(areaX + 4, my + 19, areaX + 220, my + 20, theme);
-                g.drawString(this.font, "#" + (i + 1) + ": " + macs[i] + (ed ? "_" : ""), areaX + 10, my + 6, 0xFFFFFFFF, false);
-                g.fill(areaX + 226, my, areaX + 320, my + 20, 0xCC1E8E3E);
-                g.drawCenteredString(this.font, "SEND / LOOP", areaX + 273, my + 6, 0xFFFFFFFF);
+                g.fill(areaX + 4, my, areaX + areaW - 86, my + 19, ed ? 0xDD1D2432 : 0xAA181C24);
+                if (ed) g.fill(areaX + 4, my + 18, areaX + areaW - 86, my + 19, theme);
+                g.drawString(this.font, "#" + (i + 1) + ": " + customMacros.get(i) + (ed ? "_" : ""), areaX + 8, my + 6, 0xFFFFFFFF, false);
+                g.fill(areaX + areaW - 82, my, areaX + areaW - 30, my + 19, 0xCC1E8E3E);
+                g.drawCenteredString(this.font, "SEND", areaX + areaW - 56, my + 6, 0xFFFFFFFF);
+                g.fill(areaX + areaW - 26, my, areaX + areaW - 4, my + 19, 0xCC9E2A2B);
+                g.drawCenteredString(this.font, "X", areaX + areaW - 15, my + 6, 0xFFFFFFFF);
             }
-        } else {
-            g.fill(areaX + 4, areaY + 4, areaX + areaW - 4, areaY + 22, 0xDD1E5F9E);
-            g.drawCenteredString(this.font, "RELOAD RESOURCE PACKS NOW", areaX + areaW / 2, areaY + 9, 0xFFFFFFFF);
+            g.disableScissor();
+        } else if (topTab == 4) {
+            g.drawString(this.font, "SKINS WARDROBE  •  Equipped: " + activeSkinName, areaX + 4, areaY + 4, 0xFFFFFFFF, true);
+            g.enableScissor(areaX, areaY + 18, areaX + areaW, areaY + areaH);
             File[] skins = new File(Minecraft.getInstance().gameDirectory, "solstice/skins").listFiles((d, n) -> n.toLowerCase().endsWith(".png"));
+            int y = (int) (areaY + 20 - scrollY);
+            g.fill(areaX + 4, y, areaX + areaW - 4, y + 20, activeSkinTexture == null ? 0xCC1E8E3E : 0xAA181C24);
+            g.drawString(this.font, "Default Steve / Alex Skin", areaX + 10, y + 6, 0xFFFFFFFF, false);
+            y += 24;
+            if (skins != null) for (File sk : skins) {
+                boolean eq = sk.getName().equals(activeSkinName);
+                g.fill(areaX + 4, y, areaX + areaW - 4, y + 20, eq ? 0xCC1E8E3E : 0xAA181C24);
+                g.drawString(this.font, sk.getName().replace(".png", "").replace("_", " "), areaX + 10, y + 6, 0xFFFFFFFF, false);
+                g.drawString(this.font, eq ? "EQUIPPED" : "EQUIP", areaX + areaW - 56, y + 6, 0xFFCCCCCC, false);
+                y += 24;
+            }
+            g.disableScissor();
+        } else {
+            g.drawString(this.font, "CAPES WARDROBE  •  Equipped: " + activeCapeName, areaX + 4, areaY + 4, 0xFFFFFFFF, true);
+            g.enableScissor(areaX, areaY + 18, areaX + areaW, areaY + areaH);
             File[] capes = new File(Minecraft.getInstance().gameDirectory, "solstice/capes").listFiles((d, n) -> n.toLowerCase().endsWith(".png"));
-            int y = areaY + 28;
-            g.fill(areaX + 4, y, areaX + areaW - 4, y + 20, 0xAA181C24);
-            g.drawString(this.font, "Reset Default Skin (" + activeSkinName + ")", areaX + 10, y + 6, 0xFFFFFFFF, false);
+            int y = (int) (areaY + 20 - scrollY);
+            g.fill(areaX + 4, y, areaX + areaW - 4, y + 20, activeCapeTexture == null ? 0xCC1E8E3E : 0xAA181C24);
+            g.drawString(this.font, "No Cape (Unequip)", areaX + 10, y + 6, 0xFFFFFFFF, false);
             y += 24;
-            if (skins != null) for (int i = 0; i < Math.min(skins.length, 6); i++) {
-                g.fill(areaX + 4, y, areaX + areaW - 4, y + 20, skins[i].getName().equals(activeSkinName) ? 0xCC1E8E3E : 0xAA181C24);
-                g.drawString(this.font, "Equip Skin: " + skins[i].getName(), areaX + 10, y + 6, 0xFFFFFFFF, false);
+            if (capes != null) for (File cpFile : capes) {
+                boolean eq = cpFile.getName().equals(activeCapeName);
+                g.fill(areaX + 4, y, areaX + areaW - 4, y + 20, eq ? 0xCC1E8E3E : 0xAA181C24);
+                g.drawString(this.font, cpFile.getName().replace(".png", "").replace("_", " "), areaX + 10, y + 6, 0xFFFFFFFF, false);
+                g.drawString(this.font, eq ? "EQUIPPED" : "EQUIP", areaX + areaW - 56, y + 6, 0xFFCCCCCC, false);
                 y += 24;
             }
-            g.fill(areaX + 4, y, areaX + areaW - 4, y + 20, 0xAA181C24);
-            g.drawString(this.font, "Remove Cape (" + activeCapeName + ")", areaX + 10, y + 6, 0xFFFFFFFF, false);
-            y += 24;
-            if (capes != null) for (int i = 0; i < Math.min(capes.length, 8); i++) {
-                g.fill(areaX + 4, y, areaX + areaW - 4, y + 20, capes[i].getName().equals(activeCapeName) ? 0xCC1E8E3E : 0xAA181C24);
-                g.drawString(this.font, "Equip Cape: " + capes[i].getName(), areaX + 10, y + 6, 0xFFFFFFFF, false);
-                y += 24;
-            }
+            g.disableScissor();
         }
 
         g.drawCenteredString(this.font, "Animations: " + (guiAnimations ? "ON" : "OFF") + " (" + String.format("%.2f", guiAnimSpeed) + ")  •  Tap to toggle / Right-Click smoothness", px + pw / 2, py + ph - 22, 0xFFCCCCCC);
@@ -760,24 +780,21 @@ public class SolsticeLunarGui extends Screen {
         }
 
         if (mx >= px + pw - 22 && mx <= px + pw - 6 && my >= py + 5 && my <= py + 21) { this.onClose(); return true; }
-        int tabW = Math.min(54, (pw - 120) / 5);
-        for (int i = 0; i < 5; i++) {
-            int tx = px + 82 + i * (tabW + 3);
+        int tabW = Math.min(48, (pw - 112) / 6);
+        for (int i = 0; i < 6; i++) {
+            int tx = px + 76 + i * (tabW + 3);
             if (mx >= tx && mx <= tx + tabW && my >= py + 5 && my <= py + 21) { topTab = i; typingSearch = false; editingMacroIdx = -1; scrollY = targetScrollY = 0; playUiClick(true); return true; }
         }
 
         int sideW = 86;
-        for (int i = 0; i < 6; i++) {
-            int cy = py + 30 + i * 16;
-            if (mx >= px + 6 && mx <= px + sideW - 6 && my >= cy && my <= cy + 17) { topTab = 0; catFilter = i; scrollY = targetScrollY = 0; playUiClick(true); return true; }
-        }
         String[] profs = {"Default", "UHC", "Crystal PvP", "BedWars"};
         for (int i = 0; i < profs.length; i++) {
-            int py2 = py + 127 + i * 18;
-            if (mx >= px + 6 && mx <= px + sideW - 6 && my >= py2 && my <= py2 + 15) {
+            int py2 = py + 47 + i * 20;
+            if (mx >= px + 6 && mx <= px + sideW - 6 && my >= py2 && my <= py2 + 17) {
                 SolsticeConfig.switchProfile(profs[i]); rebuildCards(); playUiClick(true); return true;
             }
         }
+
         int hudBtnY = py + ph - 26;
         if (mx >= px + 6 && mx <= px + sideW - 6 && my >= hudBtnY && my <= hudBtnY + 20) {
             playUiClick(true); Minecraft.getInstance().setScreen(new HudLayoutEditor(this)); return true;
@@ -787,13 +804,20 @@ public class SolsticeLunarGui extends Screen {
         if (mx >= areaX && mx <= areaX + areaW && my >= areaY && my <= areaY + areaH) {
             draggingScroll = true; lastDragY = my;
             if (topTab == 0) {
-                if (my >= areaY && my <= areaY + 17) {
+                if (my >= areaY && my <= areaY + 16) {
+                    int cGap = 4, cwPill = (areaW - cGap * 5) / 6;
+                    for (int i = 0; i < 6; i++) {
+                        int cxp = areaX + i * (cwPill + cGap);
+                        if (mx >= cxp && mx <= cxp + cwPill) { catFilter = i; scrollY = targetScrollY = 0; playUiClick(true); return true; }
+                    }
+                }
+                if (my >= areaY + 19 && my <= areaY + 35) {
                     if (mx >= areaX + areaW - 50) { searchQuery = ""; typingSearch = false; }
                     else typingSearch = !typingSearch;
                     playUiClick(true); return true;
                 }
                 typingSearch = false;
-                int gridY = areaY + 22;
+                int gridY = areaY + 39;
                 List<ModCard> list = filteredCards();
                 int cols = 3, gap = 10, cw = (areaW - gap * (cols - 1)) / cols, ch = 72;
                 for (int i = 0; i < list.size(); i++) {
@@ -842,41 +866,42 @@ public class SolsticeLunarGui extends Screen {
                     SolsticeConfig.save(); return true;
                 }
             } else if (topTab == 3) {
-                if (my >= areaY + 18 && my <= areaY + 36) {
-                    if (mx <= areaX + 160) { macroRepeatActive = !macroRepeatActive; playUiClick(macroRepeatActive); }
+                if (my >= areaY + 2 && my <= areaY + 19) {
+                    if (mx <= areaX + 104) { customMacros.add("Macro #" + (customMacros.size() + 1)); editingMacroIdx = customMacros.size() - 1; playUiClick(true); }
+                    else if (mx <= areaX + 224) { macroRepeatActive = !macroRepeatActive; playUiClick(macroRepeatActive); }
                     else { macroIntervalSec = macroIntervalSec >= 10.0f ? 1.5f : macroIntervalSec + 0.5f; playUiClick(true); }
                     return true;
                 }
-                String[] macs = {macro1, macro2, macro3, macro4};
-                for (int i = 0; i < macs.length; i++) {
-                    int my2 = areaY + 42 + i * 24;
-                    if (mx >= areaX + 4 && mx <= areaX + 220 && my >= my2 && my <= my2 + 20) {
+                for (int i = 0; i < customMacros.size(); i++) {
+                    int my2 = (int) (areaY + 24 + i * 23 - scrollY);
+                    if (my >= my2 && my <= my2 + 19) {
+                        if (mx >= areaX + areaW - 26 && customMacros.size() > 1) { customMacros.remove(i); editingMacroIdx = -1; playUiClick(false); return true; }
+                        if (mx >= areaX + areaW - 82) { activeMacroSlot = i; sendChatMacro(customMacros.get(i)); playUiClick(true); this.onClose(); return true; }
                         editingMacroIdx = i; activeMacroSlot = i; playUiClick(true); return true;
-                    }
-                    if (mx >= areaX + 226 && mx <= areaX + 320 && my >= my2 && my <= my2 + 20) {
-                        activeMacroSlot = i; sendChatMacro(macs[i]); playUiClick(true); this.onClose(); return true;
                     }
                 }
                 editingMacroIdx = -1;
-            } else {
-                if (my >= areaY + 4 && my <= areaY + 22) { Minecraft.getInstance().reloadResourcePacks(); playUiClick(true); return true; }
+            } else if (topTab == 4) {
                 File[] skins = new File(Minecraft.getInstance().gameDirectory, "solstice/skins").listFiles((d, n) -> n.toLowerCase().endsWith(".png"));
-                File[] capes = new File(Minecraft.getInstance().gameDirectory, "solstice/capes").listFiles((d, n) -> n.toLowerCase().endsWith(".png"));
-                int y = areaY + 28;
+                int y = (int) (areaY + 20 - scrollY);
                 if (my >= y && my <= y + 20) { activeSkinTexture = null; activeSkinName = "Default"; playUiClick(false); return true; }
                 y += 24;
-                if (skins != null) for (int i = 0; i < Math.min(skins.length, 6); i++) {
-                    if (my >= y && my <= y + 20) { loadCustomPng(skins[i], false); playUiClick(true); return true; }
+                if (skins != null) for (File sk : skins) {
+                    if (my >= y && my <= y + 20) { loadCustomPng(sk, false); playUiClick(true); return true; }
                     y += 24;
                 }
+            } else {
+                File[] capes = new File(Minecraft.getInstance().gameDirectory, "solstice/capes").listFiles((d, n) -> n.toLowerCase().endsWith(".png"));
+                int y = (int) (areaY + 20 - scrollY);
                 if (my >= y && my <= y + 20) { activeCapeTexture = null; activeCapeName = "None"; playUiClick(false); return true; }
                 y += 24;
-                if (capes != null) for (int i = 0; i < Math.min(capes.length, 8); i++) {
-                    if (my >= y && my <= y + 20) { loadCustomPng(capes[i], true); playUiClick(true); return true; }
+                if (capes != null) for (File cpFile : capes) {
+                    if (my >= y && my <= y + 20) { loadCustomPng(cpFile, true); playUiClick(true); return true; }
                     y += 24;
                 }
             }
         }
+
         return super.mouseClicked(event, dbl);
     }
 
@@ -919,14 +944,9 @@ public class SolsticeLunarGui extends Screen {
             if (e.key() == GLFW.GLFW_KEY_ESCAPE || e.key() == GLFW.GLFW_KEY_ENTER) { typingSearch = false; return true; }
             searchQuery = appendChar(searchQuery, e); return true;
         }
-        if (editingMacroIdx >= 0) {
+        if (editingMacroIdx >= 0 && editingMacroIdx < customMacros.size()) {
             if (e.key() == GLFW.GLFW_KEY_ESCAPE || e.key() == GLFW.GLFW_KEY_ENTER) { editingMacroIdx = -1; SolsticeConfig.save(); return true; }
-            switch (editingMacroIdx) {
-                case 0 -> macro1 = appendChar(macro1, e);
-                case 1 -> macro2 = appendChar(macro2, e);
-                case 2 -> macro3 = appendChar(macro3, e);
-                case 3 -> macro4 = appendChar(macro4, e);
-            }
+            customMacros.set(editingMacroIdx, appendChar(customMacros.get(editingMacroIdx), e));
             return true;
         }
         return super.keyPressed(e);
