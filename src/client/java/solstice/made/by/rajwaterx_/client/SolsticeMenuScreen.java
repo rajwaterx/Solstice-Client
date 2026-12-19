@@ -149,9 +149,8 @@ public class SolsticeMenuScreen extends Screen {
             mc.reloadResourcePacks(); playUiClick(true);
         }).bounds(rx + 31, ry + 120, 28, 19).build());
         this.addRenderableWidget(Button.builder(Component.literal("UP"), b -> {
-            if (SolsticeUpdater.updateAvailable && !SolsticeUpdater.isDownloading) SolsticeUpdater.downloadAndInstallAsync();
-            else SolsticeUpdater.checkForUpdatesAsync();
             playUiClick(true);
+            mc.setScreen(new SolsticeUpdatesScreen(this));
         }).bounds(rx + 62, ry + 120, 28, 19).build());
     }
 
@@ -272,12 +271,8 @@ public class SolsticeMenuScreen extends Screen {
         int uw = this.font.width(upLabel) + 14;
         int ux = this.width - uw - 10;
         if (mx >= ux && mx <= ux + uw && my >= 8 && my <= 26) {
-            if (SolsticeUpdater.updateAvailable && !SolsticeUpdater.updateInstalled && !SolsticeUpdater.isDownloading) {
-                SolsticeUpdater.downloadAndInstallAsync();
-            } else {
-                SolsticeUpdater.checkForUpdatesAsync();
-            }
             playUiClick(true);
+            Minecraft.getInstance().setScreen(new SolsticeUpdatesScreen(this));
             return true;
         }
         return super.mouseClicked(event, dbl);
