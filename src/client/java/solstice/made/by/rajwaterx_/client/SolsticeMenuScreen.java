@@ -25,7 +25,9 @@ import java.util.UUID;
 import static solstice.made.by.rajwaterx_.client.SolsticeClientClient.*;
 
 public class SolsticeMenuScreen extends Screen {
-    public static int menuBgTheme = 8;
+    public static int menuBgTheme = 0;
+    private static long curtainStartMs = 0L;
+    private static int pendingTheme = -1;
     private static final int[] BG_TOP = {0xFF0A1628, 0xFF2B1408, 0xFF07232E, 0xFF0B1F16, 0xFF281224, 0xFF2A090D, 0xFF160B28, 0xFF090B10};
     private static final int[] BG_BOT = {0xFF162C46, 0xFF5C2C14, 0xFF10495E, 0xFF184230, 0xFF522449, 0xFF52121A, 0xFF2E1752, 0xFF131824};
     private static final String[] BG_NAMES = {"Swamp Sunset", "Golden Village", "Coral Reef", "Lush Cave", "Cherry Grove", "Nether Bastion", "End Islands", "Obsidian"};
@@ -110,10 +112,12 @@ public class SolsticeMenuScreen extends Screen {
         this.addRenderableWidget(Button.builder(Component.literal("Multiplayer"), b -> mc.setScreen(new JoinMultiplayerScreen(this))).bounds(cx - bw / 2, cy + 26, 90, 21).build());
         this.addRenderableWidget(Button.builder(Component.literal("Solstice Mods"), b -> mc.setScreen(new SolsticeLunarGui())).bounds(cx + 6, cy + 26, 90, 21).build());
         this.addRenderableWidget(Button.builder(Component.literal("MC Options"), b -> mc.setScreen(new OptionsScreen(this, mc.options))).bounds(cx - bw / 2, cy + 51, 90, 21).build());
-        this.addRenderableWidget(Button.builder(Component.literal("Theme (" + (menuBgTheme + 1) + "/21)"), b -> {
-            menuBgTheme = (menuBgTheme + 1) % 21;
-            b.setMessage(Component.literal("Theme (" + (menuBgTheme + 1) + "/21)"));
-            SolsticeConfig.save(); playUiClick(true);
+        this.addRenderableWidget(Button.builder(Component.literal("Theme (" + (menuBgTheme + 1) + "/29)"), b -> {
+            int base = (pendingTheme >= 0) ? pendingTheme : menuBgTheme;
+            pendingTheme = (base + 1) % 29;
+            curtainStartMs = System.currentTimeMillis();
+            b.setMessage(Component.literal("Theme (" + (pendingTheme + 1) + "/29)"));
+            playUiClick(true);
         }).bounds(cx + 6, cy + 51, 90, 21).build());
 
         // Right Essential Action Column
@@ -153,13 +157,37 @@ public class SolsticeMenuScreen extends Screen {
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
-        if (menuBgTheme >= 8) {
-            SolsticeAnimatedThemes.render(g, menuBgTheme - 8, this.width, this.height);
-        } else if (themeTextures[menuBgTheme] != null) {
-            g.blit(RenderPipelines.GUI_TEXTURED, themeTextures[menuBgTheme], 0, 0, 0, 0, this.width, this.height, this.width, this.height);
-            g.fill(0, 0, this.width, this.height, 0x44000000);
+        // Update Curtain Midpoint Swap
+        float curtainClose = 0.0f;
+        if (curtainStartMs > 0L) {
+            long elapsed = System.currentTimeMillis() - curtainStartMs;
+            if (elapsed < 320L) {
+                curtainClose = elapsed / 320.0f; // Closing curtains!
+            } else if (elapsed < 640L) {
+                if (pendingTheme >= 0) {
+                    menuBgTheme = pendingTheme;
+                    pendingTheme = -1;
+                    SolsticeConfig.save();
+                }
+                curtainClose = 1.0f - ((elapsed - 320L) / 320.0f); // Opening curtains!
+            } else {
+                curtainStartMs = 0L;
+            }
+        }
+
+        if (menuBgTheme < 8) {
+            SolsticePanoramaThemes.render(g, menuBgTheme, this.width, this.height, delta);
+            g.fill(0, 0, this.width, this.height, 0x22000000);
+        } else if (menuBgTheme < 16) {
+            int wi = menuBgTheme - 8;
+            if (themeTextures[wi] != null) {
+                g.blit(RenderPipelines.GUI_TEXTURED, themeTextures[wi], 0, 0, 0, 0, this.width, this.height, this.width, this.height);
+                g.fill(0, 0, this.width, this.height, 0x33000000);
+            } else {
+                g.fillGradient(0, 0, this.width, this.height, BG_TOP[wi], BG_BOT[wi]);
+            }
         } else {
-            g.fillGradient(0, 0, this.width, this.height, BG_TOP[menuBgTheme], BG_BOT[menuBgTheme]);
+            SolsticeAnimatedThemes.render(g, menuBgTheme - 16, this.width, this.height);
         }
 
         int cx = this.width / 2, topY = this.height / 2 - 96;
@@ -175,7 +203,7 @@ public class SolsticeMenuScreen extends Screen {
             g.fill(cx - 9, topY + 27, cx + 9, topY + 31, 0xFFFFFFFF);
             g.drawCenteredString(this.font, "S O L S T I C E   C L I E N T", cx, topY + 45, 0xFFFFFFFF);
         }
-        String tName = menuBgTheme >= 8 ? SolsticeAnimatedThemes.ANIM_NAMES[menuBgTheme - 8] : BG_NAMES[menuBgTheme];
+        String tName = menuBgTheme < 8 ? SolsticePanoramaThemes.BIOME_NAMES[menuBgTheme] : (menuBgTheme < 16 ? BG_NAMES[menuBgTheme - 8] : SolsticeAnimatedThemes.ANIM_NAMES[menuBgTheme - 16]);
         g.drawCenteredString(this.font, tName, cx, topY + 58, 0xFFBBBBBB);
 
         // Real 3D Textured Player Model & Cape on the Left (Hold & Drag to Spin 360°)
@@ -206,6 +234,16 @@ public class SolsticeMenuScreen extends Screen {
         int uBg = SolsticeUpdater.updateAvailable ? (SolsticeUpdater.updateInstalled ? 0xCC1E8E3E : 0xCC1E5F9E) : 0x88141822;
         g.fill(ux, 8, ux + uw, 26, uBg);
         g.drawCenteredString(this.font, upLabel, ux + uw / 2, 13, 0xFFFFFFFF);
+        // Theatrical Closing & Opening Curtain Animation on Theme Switch
+        if (curtainClose > 0.001f) {
+            float ease = curtainClose * curtainClose * (3.0f - 2.0f * curtainClose);
+            int halfW = (int) ((this.width / 2.0f + 4) * ease);
+            int accent = getThemeColor();
+            g.fill(0, 0, halfW, this.height, 0xFF07090E);
+            g.fill(halfW - 2, 0, halfW, this.height, accent);
+            g.fill(this.width - halfW, 0, this.width, this.height, 0xFF07090E);
+            g.fill(this.width - halfW, 0, this.width - halfW + 2, this.height, accent);
+        }
     }
 
     @Override
