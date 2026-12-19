@@ -115,6 +115,7 @@ public class SolsticeMenuScreen extends Screen {
         this.addRenderableWidget(Button.builder(Component.literal("Theme (" + (menuBgTheme + 1) + "/29)"), b -> {
             int base = (pendingTheme >= 0) ? pendingTheme : menuBgTheme;
             pendingTheme = (base + 1) % 29;
+            SolsticeCurtainRenderer.onTrigger();
             curtainStartMs = System.currentTimeMillis();
             b.setMessage(Component.literal("Theme (" + (pendingTheme + 1) + "/29)"));
             playUiClick(true);
@@ -160,15 +161,15 @@ public class SolsticeMenuScreen extends Screen {
         float curtainClose = 0.0f;
         if (curtainStartMs > 0L) {
             long elapsed = System.currentTimeMillis() - curtainStartMs;
-            if (elapsed < 320L) {
-                curtainClose = elapsed / 320.0f; // Closing curtains!
-            } else if (elapsed < 640L) {
+            if (elapsed < 380L) {
+                curtainClose = elapsed / 380.0f;
+            } else if (elapsed < 800L) {
                 if (pendingTheme >= 0) {
                     menuBgTheme = pendingTheme;
                     pendingTheme = -1;
                     SolsticeConfig.save();
                 }
-                curtainClose = 1.0f - ((elapsed - 320L) / 320.0f); // Opening curtains!
+                curtainClose = 1.0f - ((elapsed - 380L) / 420.0f);
             } else {
                 curtainStartMs = 0L;
             }
@@ -231,62 +232,14 @@ public class SolsticeMenuScreen extends Screen {
         int uw = this.font.width(upLabel) + 14;
         int ux = this.width - uw - 10;
         int uBg = SolsticeUpdater.updateAvailable ? (SolsticeUpdater.updateInstalled ? 0xCC1E8E3E : 0xCC1E5F9E) : 0x88141822;
+        if (SolsticeUpdater.updateAvailable) {
+            double pt = (System.currentTimeMillis() % 2000L) / 1000.0;
+            int ga = (int) (120 + 120 * Math.sin(pt * Math.PI));
+            g.fill(ux - 3, 5, ux + uw + 3, 29, ((ga / 2) << 24) | 0x00E676);
+            g.fill(ux - 1, 7, ux + uw + 1, 27, (ga << 24) | 0x00E676);
+        }
         g.fill(ux, 8, ux + uw, 26, uBg);
         g.drawCenteredString(this.font, upLabel, ux + uw / 2, 13, 0xFFFFFFFF);
-        // Theatrical Closing & Opening Curtain Animation on Theme Switch
-        if (curtainClose > 0.001f) {
-            float ease = curtainClose * curtainClose * (3.0f - 2.0f * curtainClose);
-            int halfW = (int) ((this.width / 2.0f + 4) * ease);
-            int accent = getThemeColor();
-            g.fill(0, 0, halfW, this.height, 0xFF07090E);
-            g.fill(halfW - 2, 0, halfW, this.height, accent);
-            g.fill(this.width - halfW, 0, this.width, this.height, 0xFF07090E);
-            g.fill(this.width - halfW, 0, this.width - halfW + 2, this.height, accent);
-        }
+        SolsticeCurtainRenderer.render(g, this.width, this.height, curtainClose);
     }
-
-    @Override
-    public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event, boolean dbl) {
-        double mx = event.x(), my = event.y();
-        int leftColX = 18, leftColW = 116;
-        int modelTopY = this.height / 2 - 44;
-        if (showAccountSwitcher && accountNameBox != null && mx >= leftColX && mx <= leftColX + leftColW && my >= modelTopY + 18 && my <= modelTopY + 36) {
-            String newName = accountNameBox.getValue().trim();
-            if (!newName.isEmpty()) {
-                Minecraft mc = Minecraft.getInstance();
-                User u = new User(newName, UUID.nameUUIDFromBytes(("OfflinePlayer:" + newName).getBytes()), "0", Optional.empty(), Optional.empty());
-                ((solstice.made.by.rajwaterx_.client.mixin.MinecraftUserAccessor) mc).solstice$setUser(u);
-                showAccountSwitcher = false;
-                this.removeWidget(accountNameBox);
-                accountNameBox = null;
-                this.rebuildWidgets();
-                playUiClick(true);
-            }
-            return true;
-        }
-        if (mx >= leftColX && mx <= leftColX + leftColW && my >= modelTopY && my <= this.height - 48) {
-            draggingModel = true; lastDragX = mx; lastDragY = my; return true;
-        }
-        String upLabel = SolsticeUpdater.statusText;
-        int uw = this.font.width(upLabel) + 14;
-        int ux = this.width - uw - 10;
-        if (mx >= ux && mx <= ux + uw && my >= 8 && my <= 26) {
-            playUiClick(true);
-            Minecraft.getInstance().setScreen(new SolsticeUpdatesScreen(this));
-            return true;
-        }
-        return super.mouseClicked(event, dbl);
-    }
-
-    @Override
-    public boolean mouseDragged(net.minecraft.client.input.MouseButtonEvent e, double dx, double dy) {
-        if (draggingModel) {
-            modelYaw += (float) ((e.x() - lastDragX) * 1.5);
-            modelPitch = Mth.clamp(modelPitch + (float) ((e.y() - lastDragY) * 0.9), -45f, 45f);
-            lastDragX = e.x(); lastDragY = e.y(); return true;
-        }
-        return super.mouseDragged(e, dx, dy);
-    }
-
-    @Override public boolean mouseReleased(net.minecraft.client.input.MouseButtonEvent e) { draggingModel = false; return super.mouseReleased(e); }
 }

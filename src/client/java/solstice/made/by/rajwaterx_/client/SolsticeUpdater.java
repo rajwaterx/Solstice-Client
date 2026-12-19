@@ -17,33 +17,32 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 public class SolsticeUpdater {
-    public static final String CURRENT_VERSION = "v20.0";
+    public static final String CURRENT_VERSION = "v25.0";
     private static final String REPO_API = "https://github.com";
 
     public static volatile boolean updateAvailable = false;
     public static volatile boolean isDownloading = false;
     public static volatile boolean updateInstalled = false;
     public static volatile String latestTag = "";
-    public static volatile long latestReleaseId = 0L;
     public static volatile String downloadUrl = "";
-    public static volatile String statusText = "v20.0 • Check Update";
+    public static volatile String statusText = "v25.0 • Check Update";
 
-    private static File getVersionMarkerFile() {
+    private static File getTagFile() {
         File dir = new File(Minecraft.getInstance().gameDirectory, "solstice");
         dir.mkdirs();
-        return new File(dir, "installed_release_id.txt");
+        return new File(dir, "installed_release_tag.txt");
     }
 
-    private static long getInstalledReleaseId() {
+    private static String getSavedTag() {
         try {
-            File f = getVersionMarkerFile();
-            if (f.exists()) return Long.parseLong(Files.readString(f.toPath()).trim());
+            File f = getTagFile();
+            if (f.exists()) return Files.readString(f.toPath()).trim();
         } catch (Exception ignored) {}
-        return 0L;
+        return "";
     }
 
     public static void checkForUpdatesAsync() {
-        statusText = "Checking...";
+        statusText = "Checking GitHub...";
         new Thread(() -> {
             try {
                 HttpURLConnection conn = (HttpURLConnection) new URL(REPO_API).openConnection();
@@ -53,12 +52,11 @@ public class SolsticeUpdater {
                 conn.setReadTimeout(6000);
                 int code = conn.getResponseCode();
                 if (code != 200) {
-                    statusText = "API Status " + code;
+                    statusText = "Check Err (" + code + ")";
                     return;
                 }
 
                 JsonObject json = JsonParser.parseReader(new InputStreamReader(conn.getInputStream())).getAsJsonObject();
-                long relId = json.has("id") ? json.get("id").getAsLong() : 0L;
                 String tag = json.has("tag_name") ? json.get("tag_name").getAsString() : "";
                 JsonArray assets = json.getAsJsonArray("assets");
                 String jarUrl = "";
@@ -72,24 +70,22 @@ public class SolsticeUpdater {
                         }
                     }
                 }
-                long savedId = getInstalledReleaseId();
-                if (savedId == 0L && relId > 0L) {
-                    // Record current release ID on first boot so future releases trigger Update Ready!
-                    try { Files.writeString(getVersionMarkerFile().toPath(), String.valueOf(relId)); } catch (Exception ignored) {}
-                    savedId = relId;
+                String saved = getSavedTag();
+                if (saved.isEmpty() && !tag.isEmpty()) {
+                    try { Files.writeString(getTagFile().toPath(), tag); } catch (Exception ignored) {}
+                    saved = tag;
                 }
-                if (relId > savedId && !jarUrl.isEmpty()) {
-                    latestReleaseId = relId;
+                if (!tag.isEmpty() && !tag.equalsIgnoreCase(saved) && !jarUrl.isEmpty()) {
                     latestTag = tag;
                     downloadUrl = jarUrl;
                     updateAvailable = true;
-                    statusText = "Update " + tag + " Ready!";
+                    statusText = "Update " + tag + " Available!";
                 } else {
                     updateAvailable = false;
-                    statusText = "v20.0 • Up to Date";
+                    statusText = "v25.0 • Up to Date";
                 }
             } catch (Exception e) {
-                statusText = "Offline";
+                statusText = "Offline (Tap to Retry)";
             }
         }, "Solstice-Update-Checker").start();
     }
@@ -104,7 +100,18 @@ public class SolsticeUpdater {
                 }
             }
         } catch (Exception ignored) {}
-        return new File(Minecraft.getInstance().gameDirectory, "mods/solstice-client-1.0.0.jar");
+        File mcDir = Minecraft.getInstance().gameDirectory;
+        File verDir = new File(mcDir, "versions");
+        if (verDir.isDirectory()) {
+            File[] vers = verDir.listFiles();
+            if (vers != null) {
+                for (File v : vers) {
+                    File candidate = new File(v, "mods/solstice-client-1.0.0.jar");
+                    if (candidate.exists()) return candidate;
+                }
+            }
+        }
+        return new File(mcDir, "mods/solstice-client-1.0.0.jar");
     }
 
     public static void downloadAndInstallAsync() {
@@ -135,8 +142,9 @@ public class SolsticeUpdater {
 
                 if (targetJar.exists()) targetJar.delete();
                 if (tempJar.renameTo(targetJar)) {
-                    try { Files.writeString(getVersionMarkerFile().toPath(), String.valueOf(latestReleaseId)); } catch (Exception ignored) {}
+                    try { Files.writeString(getTagFile().toPath(), latestTag); } catch (Exception ignored) {}
                     updateInstalled = true;
+                    updateAvailable = false;
                     statusText = "Updated! Restart MC";
                 } else {
                     targetJar.deleteOnExit();
