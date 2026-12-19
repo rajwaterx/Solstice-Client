@@ -362,7 +362,6 @@ public class SolsticeClientClient implements ClientModInitializer {
         });
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            SolsticePanoramaThemes.ensurePanoramas();
             while (menuKey.consumeClick()) client.setScreen(new SolsticeLunarGui());
             if (client.player == null || client.options == null) return;
             SwordPvpManager.tick(client);

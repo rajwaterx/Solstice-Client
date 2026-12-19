@@ -46,7 +46,7 @@ public class SolsticeUpdater {
         new Thread(() -> {
             try {
                 HttpURLConnection conn = (HttpURLConnection) new URL(REPO_API).openConnection();
-                conn.setRequestProperty("Accept", "application/vnd.github+json");
+                conn.setRequestProperty("Accept", "*/*");
                 conn.setRequestProperty("User-Agent", "Solstice-Client-Updater");
                 conn.setConnectTimeout(6000);
                 conn.setReadTimeout(6000);
