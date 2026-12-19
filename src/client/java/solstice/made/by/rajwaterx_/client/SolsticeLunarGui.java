@@ -521,7 +521,7 @@ public class SolsticeLunarGui extends Screen {
         g.drawCenteredString(this.font, "S", px + 15, py + 9, theme == 0xFFFFFFFF ? 0xFF0B0C0E : 0xFFFFFFFF);
         g.drawString(this.font, "SOLSTICE", px + 26, py + 9, 0xFFFFFFFF, true);
 
-        String[] topTabs = {"MODS", "THEME", "WAYPOINTS", "MACROS", "SKINS"};
+        String[] topTabs = {"MODS", "SETTINGS", "WAYPOINTS", "MACROS", "WARDROBE"};
         int txStart = px + 82, tabW = Math.min(54, (pw - 120) / 5);
         for (int i = 0; i < topTabs.length; i++) {
             int tx = txStart + i * (tabW + 3);
@@ -555,7 +555,7 @@ public class SolsticeLunarGui extends Screen {
 
         int hudBtnY = py + ph - 26;
         g.fill(px + 6, hudBtnY, px + sideW - 6, hudBtnY + 20, 0xDD1E5F9E);
-        g.drawCenteredString(this.font, "EDIT HUD", px + sideW / 2, hudBtnY + 6, 0xFFFFFFFF);
+        g.drawCenteredString(this.font, "EDIT HUD LAYOUT", px + sideW / 2, hudBtnY + 6, 0xFFFFFFFF);
 
         int areaX = px + sideW + 10, areaY = py + 32, areaW = pw - sideW - 20, areaH = ph - 58;
 
