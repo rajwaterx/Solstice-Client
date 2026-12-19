@@ -47,11 +47,18 @@ public class SolsticePanoramaThemes {
     }
 
     public static void render(GuiGraphics g, int biomeIdx, int w, int h, float delta) {
-        ensurePanoramas();
         int idx = Math.floorMod(biomeIdx, 8);
-        if (RENDERERS[idx] != null) {
-            RENDERERS[idx].render(g, w, h, true);
+        if (initialized && RENDERERS[idx] != null) {
+            try {
+                RENDERERS[idx].render(g, w, h, true);
+                return;
+            } catch (Throwable ignored) {}
         }
+        int[][] fallback = {
+            {0xFF3E5C42, 0xFF7CA36B}, {0xFF6BA6FF, 0xFFFFD1E8}, {0xFF1A2920, 0xFF2D4A36}, {0xFF0077B6, 0xFF48CAE4},
+            {0xFF2B090C, 0xFF6B141A}, {0xFF0B0614, 0xFF24133D}, {0xFF03080D, 0xFF0A1D26}, {0xFF1E3C72, 0xFFA1C4FD}
+        };
+        g.fillGradient(0, 0, w, h, fallback[idx][0], fallback[idx][1]);
     }
 
     // Procedurally paints rich 3D-shaded Minecraft voxel biome faces (0=front,1=right,2=back,3=left,4=top,5=bottom)

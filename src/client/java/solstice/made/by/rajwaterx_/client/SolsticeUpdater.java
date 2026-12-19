@@ -17,7 +17,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 public class SolsticeUpdater {
-    public static final String CURRENT_VERSION = "v25.0";
+    public static final String CURRENT_VERSION = "v26.0";
     private static final String REPO_API = "https://github.com";
 
     public static volatile boolean updateAvailable = false;
@@ -25,7 +25,7 @@ public class SolsticeUpdater {
     public static volatile boolean updateInstalled = false;
     public static volatile String latestTag = "";
     public static volatile String downloadUrl = "";
-    public static volatile String statusText = "v25.0 • Check Update";
+    public static volatile String statusText = "v26.0 • Check Update";
 
     private static File getTagFile() {
         File dir = new File(Minecraft.getInstance().gameDirectory, "solstice");
@@ -82,7 +82,7 @@ public class SolsticeUpdater {
                     statusText = "Update " + tag + " Available!";
                 } else {
                     updateAvailable = false;
-                    statusText = "v25.0 • Up to Date";
+                    statusText = "v26.0 • Up to Date";
                 }
             } catch (Exception e) {
                 statusText = "Offline (Tap to Retry)";

@@ -14,7 +14,7 @@ public class SolsticeUpdatesScreen extends Screen {
     private double scrollY = 0, targetScrollY = 0;
 
     private static final String[][] CHANGELOG = {
-        {"v25.0 (Current)", "Upgraded Auto-Updater with Zalith version-path auto-detect + Glowing Update Button."},
+        {"v26.0 (Current)", "Upgraded Auto-Updater with Zalith version-path auto-detect + Glowing Update Button."},
         {"v24.0", "Added 3D Pleated Red & Purple Curtains with crisp white inner boundaries."},
         {"v23.0", "Fixed Low Fire downward matrix offset + Dedicated Updates & Version History Menu."},
         {"v22.0", "Added 8 3D Rotating Minecraft Biome Panoramas + Curtain Transition."},
