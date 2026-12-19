@@ -124,7 +124,16 @@ public class SolsticeMenuScreen extends Screen {
             File ssDir = new File(mc.gameDirectory, "screenshots"); ssDir.mkdirs(); Util.getPlatform().openFile(ssDir); playUiClick(true);
         }).bounds(rx, ry + 48, rw, 20).build());
         this.addRenderableWidget(Button.builder(Component.literal("Replays"), b -> {
-            File repDir = new File(mc.gameDirectory, "replay_recordings"); repDir.mkdirs(); Util.getPlatform().openFile(repDir); playUiClick(true);
+            playUiClick(true);
+            try {
+                Class<?> modCls = Class.forName("com.replaymod.replay.ReplayModReplay");
+                Object instance = modCls.getField("instance").get(null);
+                Class<?> guiCls = Class.forName("com.replaymod.replay.gui.screen.GuiReplayViewer");
+                Object viewer = guiCls.getConstructor(modCls).newInstance(instance);
+                viewer.getClass().getMethod("display").invoke(viewer);
+            } catch (Throwable t) {
+                mc.setScreen(new SelectWorldScreen(this));
+            }
         }).bounds(rx, ry + 72, rw, 20).build());
         this.addRenderableWidget(Button.builder(Component.literal("Settings"), b -> mc.setScreen(new SolsticeLunarGui())).bounds(rx, ry + 96, rw, 20).build());
 
@@ -191,7 +200,7 @@ public class SolsticeMenuScreen extends Screen {
             g.drawCenteredString(this.font, "APPLY ACCOUNT", leftColX + leftColW / 2, modelTopY + 23, 0xFFFFFFFF);
         }
 
-        String upLabel = SolsticeUpdater.updateAvailable ? SolsticeUpdater.statusText : "v19.0 • Up to Date";
+        String upLabel = SolsticeUpdater.statusText;
         int uw = this.font.width(upLabel) + 14;
         int ux = this.width - uw - 10;
         int uBg = SolsticeUpdater.updateAvailable ? (SolsticeUpdater.updateInstalled ? 0xCC1E8E3E : 0xCC1E5F9E) : 0x88141822;
@@ -221,7 +230,7 @@ public class SolsticeMenuScreen extends Screen {
         if (mx >= leftColX && mx <= leftColX + leftColW && my >= modelTopY && my <= this.height - 48) {
             draggingModel = true; lastDragX = mx; lastDragY = my; return true;
         }
-        String upLabel = SolsticeUpdater.updateAvailable ? SolsticeUpdater.statusText : "v19.0 • Up to Date";
+        String upLabel = SolsticeUpdater.statusText;
         int uw = this.font.width(upLabel) + 14;
         int ux = this.width - uw - 10;
         if (mx >= ux && mx <= ux + uw && my >= 8 && my <= 26) {

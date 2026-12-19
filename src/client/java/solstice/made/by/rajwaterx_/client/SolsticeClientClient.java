@@ -537,22 +537,23 @@ public class SolsticeClientClient implements ClientModInitializer {
                 float dyaw = Mth.wrapDegrees(mc.player.getYRot() - prevCamYaw);
                 float dpitch = mc.player.getXRot() - prevCamPitch;
                 prevCamYaw = mc.player.getYRot(); prevCamPitch = mc.player.getXRot();
-                blurVelX = blurVelX * 0.72f + dyaw * 0.28f;
-                blurVelY = blurVelY * 0.72f + dpitch * 0.28f;
-                float speed = Math.min(1.0f, (Math.abs(blurVelX) + Math.abs(blurVelY)) / 12.0f);
-                if (speed > 0.02f) {
-                    int baseA = Mth.clamp((int) (speed * (motionBlurStrength * 2.4f + 35)), 18, 155);
-                    int shiftX = (int) Mth.clamp(-blurVelX * 2.6f, -48f, 48f);
-                    int shiftY = (int) Mth.clamp(-blurVelY * 2.2f, -32f, 32f);
-                    for (int layer = 1; layer <= 4; layer++) {
-                        int la = (baseA * (5 - layer)) / 10;
-                        int lx = (shiftX * layer) / 4, ly = (shiftY * layer) / 4;
-                        g.fill(Math.max(0, lx), Math.max(0, ly), Math.min(sw, sw + lx), Math.min(sh, sh + ly), (la << 24) | 0xDDE6F2);
+                blurVelX = blurVelX * 0.78f + dyaw * 0.22f;
+                blurVelY = blurVelY * 0.78f + dpitch * 0.22f;
+                float rawSpeed = (Math.abs(blurVelX) + Math.abs(blurVelY)) / 10.0f;
+                if (motionBlurType == 1 && !mc.player.isSprinting()) rawSpeed = 0.0f;
+                float speed = Mth.clamp(rawSpeed, 0.0f, 1.0f);
+                if (speed > 0.015f) {
+                    int maxA = Mth.clamp((int) (speed * (motionBlurStrength * 2.8f + 42)), 20, 175);
+                    int shiftX = (int) Mth.clamp(-blurVelX * 3.0f, -56f, 56f);
+                    int shiftY = (int) Mth.clamp(-blurVelY * 2.4f, -38f, 38f);
+                    for (int layer = 1; layer <= 6; layer++) {
+                        int la = (maxA * (7 - layer)) / 21;
+                        int lx = (shiftX * layer) / 6, ly = (shiftY * layer) / 6;
+                        g.fill(Math.max(0, lx), Math.max(0, ly), Math.min(sw, sw + lx), Math.min(sh, sh + ly), (la << 24) | 0xCFD8E3);
                     }
-                    int edge = Math.max(12, (int) (speed * 28));
-                    int ea = baseA / 2;
-                    g.fillGradient(0, 0, sw, edge, (ea << 24) | 0x0B0E14, 0x000B0E14);
-                    g.fillGradient(0, sh - edge, sw, sh, 0x000B0E14, (ea << 24) | 0x0B0E14);
+                    int edge = Math.max(14, (int) (speed * 34));
+                    g.fillGradient(0, 0, sw, edge, ((maxA / 2) << 24) | 0x090C12, 0x00090C12);
+                    g.fillGradient(0, sh - edge, sw, sh, 0x00090C12, ((maxA / 2) << 24) | 0x090C12);
                 }
             }
 

@@ -509,7 +509,7 @@ public class SolsticeLunarGui extends Screen {
     public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
         if (guiDarkBackdrop) g.fill(0, 0, this.width, this.height, 0x77000000);
         int theme = getThemeColor();
-        int pw = this.width - 24, ph = this.height - 22, px = 12, py = 11;
+        int pw = this.width - 56, ph = this.height - 32, px = 28, py = 16;
         int glassBg = (guiOpacity << 24) | 0x0B0E14;
 
         g.fill(px, py, px + pw, py + ph, glassBg);
@@ -524,9 +524,9 @@ public class SolsticeLunarGui extends Screen {
         g.drawString(this.font, "SOLSTICE", px + 26, py + 9, 0xFFFFFFFF, true);
 
         String[] topTabs = {"MODS", "SETTINGS", "WAYPOINTS", "MACROS", "SKINS", "CAPES"};
-        int txStart = px + 76, tabW = Math.min(48, (pw - 112) / 6);
+        int txStart = px + 78, tabW = Math.max(46, (pw - 118) / 6);
         for (int i = 0; i < topTabs.length; i++) {
-            int tx = txStart + i * (tabW + 3);
+            int tx = txStart + i * (tabW + 2);
             boolean sel = (topTab == i);
             g.fill(tx, py + 5, tx + tabW, py + 21, sel ? 0xCC222836 : 0x66161A22);
             if (sel) g.fill(tx, py + 20, tx + tabW, py + 21, theme);
@@ -753,9 +753,10 @@ public class SolsticeLunarGui extends Screen {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean dbl) {
+        if (super.mouseClicked(event, dbl)) return true;
         double mx = event.x(), my = event.y();
         int btn = event.button();
-        int pw = this.width - 24, ph = this.height - 22, px = 12, py = 11;
+        int pw = this.width - 56, ph = this.height - 32, px = 28, py = 16;
 
         if (openOptionsCard != null) {
             int mw = Math.min(350, pw - 20), mh = 44 + activeSubSettings.size() * 28;
@@ -782,9 +783,9 @@ public class SolsticeLunarGui extends Screen {
         }
 
         if (mx >= px + pw - 22 && mx <= px + pw - 6 && my >= py + 5 && my <= py + 21) { this.onClose(); return true; }
-        int tabW = Math.min(48, (pw - 112) / 6);
+        int tabW = Math.max(46, (pw - 118) / 6);
         for (int i = 0; i < 6; i++) {
-            int tx = px + 76 + i * (tabW + 3);
+            int tx = px + 78 + i * (tabW + 2);
             if (mx >= tx && mx <= tx + tabW && my >= py + 5 && my <= py + 21) { topTab = i; typingSearch = false; editingMacroIdx = -1; scrollY = targetScrollY = 0; this.init(); playUiClick(true); return true; }
         }
 
@@ -904,7 +905,7 @@ public class SolsticeLunarGui extends Screen {
             }
         }
 
-        return super.mouseClicked(event, dbl);
+        return false;
     }
 
     @Override
