@@ -5,8 +5,19 @@ import net.minecraft.util.Mth;
 
 public class SolsticeAnimatedThemes {
     public static final String[] ANIM_NAMES = {
-        "Aurora Borealis (Live)", "End Portal Void (Live)", "Cherry Blossom Wind (Live)", "Deep Dark Sculk (Live)",
-        "Nether Ember Storm (Live)", "Ocean Caustics (Live)", "Cyber Synthwave (Live)", "Solstice Eclipse (Live)"
+        "Aurora Borealis (Live)",
+        "End Portal Void (Live)",
+        "Cherry Blossom Wind (Live)",
+        "Deep Dark Sculk (Live)",
+        "Nether Ember Storm (Live)",
+        "Ocean Caustics (Live)",
+        "Cyber Synthwave (Live)",
+        "Solstice Eclipse (Live)",
+        "End Chorus Islands (Live)",
+        "Nether Ruined Portal (Live)",
+        "End City Twilight (Live)",
+        "Crimson Warped Forest (Live)",
+        "Soul Sand Valley (Live)"
     };
 
     public static void render(GuiGraphics g, int idx, int w, int h) {
@@ -19,7 +30,12 @@ public class SolsticeAnimatedThemes {
             case 4 -> renderNetherEmbers(g, w, h, t);
             case 5 -> renderOceanCaustics(g, w, h, t);
             case 6 -> renderSynthwave(g, w, h, t);
-            default -> renderSolsticeEclipse(g, w, h, t);
+            case 7 -> renderSolsticeEclipse(g, w, h, t);
+            case 8 -> renderEndChorusIslands(g, w, h, t);
+            case 9 -> renderNetherRuinedPortal(g, w, h, t);
+            case 10 -> renderEndCityTwilight(g, w, h, t);
+            case 11 -> renderCrimsonWarpedForest(g, w, h, t);
+            default -> renderSoulSandValley(g, w, h, t);
         }
     }
 
@@ -108,14 +124,6 @@ public class SolsticeAnimatedThemes {
             int gy = (int) (hor + Math.pow((row + scroll / 20.0) / 8.0, 1.6) * (h - hor));
             g.fill(0, gy, w, gy + 1, 0x55E040FB);
         }
-        for (int col = -8; col <= 8; col++) {
-            int topX = cx + col * 18, botX = cx + col * 62;
-            for (int s = 0; s < 12; s++) {
-                int x1 = topX + ((botX - topX) * s) / 12;
-                int y1 = hor + ((h - hor) * s) / 12, y2 = hor + ((h - hor) * (s + 1)) / 12;
-                g.fill(x1, y1, x1 + 1, y2, 0x4400E5FF);
-            }
-        }
     }
 
     private static void renderSolsticeEclipse(GuiGraphics g, int w, int h, double t) {
@@ -127,6 +135,81 @@ public class SolsticeAnimatedThemes {
         g.fill(cx - r1, cy - r1, cx + r1, cy + r1, 0x22FFD54F);
         g.fill(cx - r2, cy - r2, cx + r2, cy + r2, 0x44FFA000);
         g.fill(cx - 28, cy - 28, cx + 28, cy + 28, 0xFF090B10);
+    }
+
+    // Theme 17: Misty Purple End Chorus Islands (Inspired by Screenshot 1)
+    private static void renderEndChorusIslands(GuiGraphics g, int w, int h, double t) {
+        g.fillGradient(0, 0, w, h, 0xFF160E24, 0xFF2D1B44);
+        drawStars(g, w, h, t, 45, 0xCCFFFFFF);
+        int mistA = (int) (32 + 16 * Math.sin(t * 0.9));
+        g.fillGradient(0, h / 3, w, h, 0x00000000, (mistA << 24) | 0x9C27B0);
+        for (int i = 0; i < 4; i++) {
+            int ix = (int) (((w * 0.15 + i * w * 0.24 + Math.sin(t * 0.4 + i) * 12.0) % w));
+            int iy = (int) (h * 0.45 + (i % 2) * 28 + Math.cos(t * 0.6 + i) * 6.0);
+            int iw = 64 + (i % 2) * 26;
+            g.fill(ix, iy, ix + iw, iy + 14, 0xFF3E3546);
+            g.fill(ix + 8, iy + 14, ix + iw - 8, iy + 24, 0xFF2B2433);
+            // Chorus Stalk & Glowing Flower
+            int cx = ix + iw / 2;
+            g.fill(cx - 2, iy - 22, cx + 2, iy, 0xFF24162E);
+            g.fill(cx - 8, iy - 16, cx + 8, iy - 13, 0xFF24162E);
+            g.fill(cx - 3, iy - 26, cx + 3, iy - 22, 0xFFE1BEE7);
+            g.fill(cx - 9, iy - 19, cx - 6, iy - 16, 0xFFF3E5F5);
+        }
+    }
+
+    // Theme 18: Glowing Nether Ruined Portal & Soul Lanterns (Inspired by Screenshot 2)
+    private static void renderNetherRuinedPortal(GuiGraphics g, int w, int h, double t) {
+        g.fillGradient(0, 0, w, h, 0xFF1A0712, 0xFF36101B);
+        g.fillGradient(0, (int) (h * 0.62), w, h, 0xFF3E1418, 0xFF1E090C);
+        int cx = w / 2, py = (int) (h * 0.34);
+        int pPulse = (int) (130 + 50 * Math.sin(t * 3.0));
+        // Swirling Purple Portal Glow & Obsidian Frame
+        g.fill(cx - 26, py - 4, cx + 26, py + 58, ((pPulse / 3) << 24) | 0xAA00FF);
+        g.fill(cx - 18, py, cx + 18, py + 54, 0xFF140E1C);
+        g.fill(cx - 13, py + 5, cx + 13, py + 49, (pPulse << 24) | 0xD500F9);
+        // Flickering Soul Lanterns + Rising Embers
+        int lGlow = (int) (140 + 70 * Math.sin(t * 4.5));
+        g.fill(cx - 24, py + 18, cx - 20, py + 23, (lGlow << 24) | 0x00E5FF);
+        g.fill(cx + 20, py + 18, cx + 24, py + 23, (lGlow << 24) | 0xFF9100);
+        for (int i = 0; i < 40; i++) {
+            int x = (int) (((i * 71 + Math.sin(t * 1.5 + i) * 16.0) % w + w) % w);
+            int y = (int) (((h - ((i * 39 + t * 20.0) % (h + 20))) + h + 20) % (h + 20));
+            g.fill(x, y, x + 2, y + 2, (i % 3 == 0) ? 0xDDFFAB40 : 0xDDEA80FC);
+        }
+    }
+
+    // Theme 19: End City Twilight
+    private static void renderEndCityTwilight(GuiGraphics g, int w, int h, double t) {
+        g.fillGradient(0, 0, w, h, 0xFF0E081C, 0xFF26133D);
+        drawStars(g, w, h, t, 50, 0xCCFFFFFF);
+        int tx = (int) (w * 0.72), ty = (int) (h * 0.36);
+        g.fill(tx, ty, tx + 22, h, 0xFF3A244A);
+        g.fill(tx - 4, ty - 14, tx + 26, ty, 0xFF4E3163);
+        int rodA = (int) (160 + 80 * Math.sin(t * 3.2));
+        g.fill(tx + 10, ty - 22, tx + 12, ty - 14, (rodA << 24) | 0xFFFFFF);
+    }
+
+    // Theme 20: Crimson & Warped Dual Spore Forest
+    private static void renderCrimsonWarpedForest(GuiGraphics g, int w, int h, double t) {
+        g.fillGradient(0, 0, w, h, 0xFF1F0812, 0xFF092426);
+        for (int i = 0; i < 46; i++) {
+            int x = (int) (((i * 83 + Math.sin(t * 1.1 + i) * 20.0) % w + w) % w);
+            int y = (int) (((i * 59 + t * 12.0) % h + h) % h);
+            g.fill(x, y, x + 2, y + 2, (i % 2 == 0) ? 0xCCFF5252 : 0xCC1DE9B6);
+        }
+    }
+
+    // Theme 21: Soul Sand Valley Wisps
+    private static void renderSoulSandValley(GuiGraphics g, int w, int h, double t) {
+        g.fillGradient(0, 0, w, h, 0xFF07131A, 0xFF122C38);
+        int fog = (int) (26 + 14 * Math.sin(t * 1.2));
+        g.fillGradient(0, h / 2, w, h, 0x00000000, (fog << 24) | 0x00E5FF);
+        for (int i = 0; i < 38; i++) {
+            int x = (int) (((i * 79 + Math.cos(t * 0.9 + i) * 18.0) % w + w) % w);
+            int y = (int) (((h - ((i * 43 + t * 17.0) % (h + 20))) + h + 20) % (h + 20));
+            g.fill(x, y, x + 2, y + 3, 0xCC84FFFF);
+        }
     }
 
     private static void drawStars(GuiGraphics g, int w, int h, double t, int count, int col) {

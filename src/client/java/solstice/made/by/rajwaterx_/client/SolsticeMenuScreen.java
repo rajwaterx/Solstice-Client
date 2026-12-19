@@ -140,7 +140,7 @@ public class SolsticeMenuScreen extends Screen {
         int dockStart = cx - (pillW * 4 + gap * 3) / 2;
         this.addRenderableWidget(Button.builder(Component.literal("OPTIONS"), b -> mc.setScreen(new OptionsScreen(this, mc.options))).bounds(dockStart, dockY, pillW, 19).build());
         this.addRenderableWidget(Button.builder(Component.literal("THEME"), b -> {
-            menuBgTheme = (menuBgTheme + 1) % 16; SolsticeConfig.save(); playUiClick(true);
+            menuBgTheme = (menuBgTheme + 1) % 21; SolsticeConfig.save(); playUiClick(true);
         }).bounds(dockStart + (pillW + gap), dockY, pillW, 19).build());
         this.addRenderableWidget(Button.builder(Component.literal("SHOTS"), b -> {
             File ssDir = new File(mc.gameDirectory, "screenshots"); ssDir.mkdirs(); Util.getPlatform().openFile(ssDir); playUiClick(true);
