@@ -61,38 +61,38 @@ import java.util.Iterator;
 import java.util.List;
 
 public class SolsticeClientClient implements ClientModInitializer {
-    public static boolean autoSprint = true, sprintOmni = false, sprintKeepInWater = true;
+    public static boolean autoSprint = false, sprintOmni = false, sprintKeepInWater = false;
     public static boolean toggleSneak = false, sneakInMenus = false;
     public static boolean fastPlace = false;
     public static int fastPlaceMode = 0, fastPlaceDelay = 0;
 
-    public static boolean freelook = false, freelookResetOnRelease = true;
+    public static boolean freelook = false, freelookResetOnRelease = false;
     public static float freelookYaw = 0f, freelookPitch = 0f;
     private static boolean wasFreelookDown = false;
 
-    public static boolean lowShield = true, lowShieldOnlyIdle = false;
+    public static boolean lowShield = false, lowShieldOnlyIdle = false;
     public static float lowShieldOffset = 0.25f;
-    public static boolean lowFire = true;
+    public static boolean lowFire = false;
     public static float lowFireHeight = 0.45f;
 
-    public static boolean autoGgEnabled = true, chatMentionPing = true, autoReconnectEnabled = true;
+    public static boolean autoGgEnabled = false, chatMentionPing = false, autoReconnectEnabled = false;
     public static int autoGgMsgIndex = 0;
     private static long lastAutoGgMs = 0L;
     public static String macro1 = "gg", macro2 = "wp!", macro3 = "/hub", macro4 = "gl hf!";
     public static final java.util.List<String> customMacros = new java.util.ArrayList<>(java.util.List.of("gg", "wp!", "/hub", "gl hf!", "nice fight!"));
     public static ServerData lastServerData = null;
 
-    public static boolean betterSounds = true, killSoundsEnabled = true, mendingAlert = true;
+    public static boolean betterSounds = false, killSoundsEnabled = false, mendingAlert = false;
     public static int hitSoundType = 0, killSoundType = 0;
     public static float hitSoundPitch = 1.3f, hitSoundVolume = 0.8f, alertVolume = 0.8f;
     private static boolean wasArmorDamaged = false;
 
-    public static boolean hitColorEnabled = true;
+    public static boolean hitColorEnabled = false;
     public static int hitFlashColor = 0x55FF2244, hitFlashDuration = 6, hitFlashTicks = 0;
     public static int critParticleMultiplier = 1;
     public static boolean sweepTintEnabled = false;
     public static int sweepTintColor = 0x4400A8FF;
-    public static boolean hurtCamEnabled = true;
+    public static boolean hurtCamEnabled = false;
     public static int hurtCamIntensity = 0;
 
     public static int timeChangerMode = 0, weatherChangerMode = 0;
@@ -102,14 +102,14 @@ public class SolsticeClientClient implements ClientModInitializer {
     public static int blockHighlightColor = 0xFFFFFFFF;
     public static boolean blockHighlightRgb = false;
 
-    public static boolean zoomSmooth = true;
+    public static boolean zoomSmooth = false;
     public static float zoomDefaultFov = 25.0f, zoomTargetFov = 25.0f, currentZoomFov = 90.0f;
     public static boolean isZooming = false;
 
-    public static boolean fullbright = true;
+    public static boolean fullbright = false;
     public static int fullbrightMode = 0, fullbrightPercent = 100;
-    public static boolean antiBlindness = true, antiNausea = true, clearSky = true;
-    public static boolean noPumpkinOverlay = true, noSpyglassOverlay = true, noPortalOverlay = true, noVignette = true;
+    public static boolean antiBlindness = false, antiNausea = false, clearSky = false;
+    public static boolean noPumpkinOverlay = false, noSpyglassOverlay = false, noPortalOverlay = false, noVignette = false;
     public static boolean showScoreboard = true, showBossBar = true, showTabList = true, showActionBar = true;
     public static int fovPreset = 0, particleMode = 0;
     public static boolean saturationBoost = false;
@@ -128,33 +128,33 @@ public class SolsticeClientClient implements ClientModInitializer {
     public static boolean customCrosshair = false;
     public static int crosshairStyle = 0, crosshairSize = 5, crosshairGap = 2, crosshairThickness = 1;
     public static int crosshairColor = 0xFFFFFFFF;
-    public static boolean crosshairRgb = false, crosshairDotCenter = true;
+    public static boolean crosshairRgb = false, crosshairDotCenter = false;
 
     public static boolean chatTimestamps = true, tabOverlayEnabled = true, customMainMenu = true;
     public static boolean nameProtect = false;
     public static String fakeNick = "SolsticePlayer";
 
-    public static boolean solsticeLogo = true, logoRgb = false, logoShowIcon = true;
+    public static boolean solsticeLogo = false, logoRgb = false, logoShowIcon = false;
     public static int logoColor = 0xFFFFFFFF, logoX = 6, logoY = 6;
     public static float logoScale = 1.0f;
 
-    public static boolean hudFps = true, hudFpsBrackets = true;
+    public static boolean hudFps = false, hudFpsBrackets = false;
     public static int fpsX = 6, fpsY = 22, fpsBgMode = 2, fpsColor = 0xFFFFFFFF;
     public static float fpsScale = 1.0f;
 
-    public static boolean hudCps = true;
+    public static boolean hudCps = false;
     public static int cpsX = 6, cpsY = 36, cpsBgMode = 2, cpsColor = 0xFFFFFFFF;
     public static float cpsScale = 1.0f;
 
-    public static boolean hudCoords = true, hudCoordsBiome = true;
+    public static boolean hudCoords = false, hudCoordsBiome = false;
     public static int coordsX = 6, coordsY = 50, coordsBgMode = 2, coordsColor = 0xFFFFFFFF;
     public static float coordsScale = 1.0f;
 
-    public static boolean hudServerIp = true, hudPing = true, hudTps = true;
+    public static boolean hudServerIp = false, hudPing = false, hudTps = false;
     public static int ipX = 6, ipY = 64, ipBgMode = 2, ipColor = 0xFFFFFFFF;
     public static float ipScale = 1.0f;
 
-    public static boolean hudDayCounter = true, hudDayBrackets = false, hudClockIst = true;
+    public static boolean hudDayCounter = false, hudDayBrackets = false, hudClockIst = false;
     public static int dayX = 6, dayY = 78, dayBgMode = 2, dayColor = 0xFFFFFFFF, clockX = 6, clockY = 92;
     public static float dayScale = 1.0f, clockScale = 1.0f;
 
@@ -163,29 +163,29 @@ public class SolsticeClientClient implements ClientModInitializer {
     public static int playX = 6, playY = 106;
     public static float playScale = 1.0f;
 
-    public static boolean hudReach = true, hudCombo = true;
+    public static boolean hudReach = false, hudCombo = false;
     public static double lastReachDist = 0.0;
     public static int comboCount = 0;
     public static int reachX = 6, reachY = 120, comboX = 6, comboY = 134;
     public static float reachScale = 1.0f, comboScale = 1.0f;
 
-    public static boolean hudTotems = true, hudItemCounter = true, hudXpBottles = true;
+    public static boolean hudTotems = false, hudItemCounter = false, hudXpBottles = false;
     public static int totemX = 6, totemY = 148, itemCountX = -1, itemCountY = 152;
     public static float totemScale = 1.0f, itemCountScale = 1.0f;
 
-    public static boolean hudOffhandMirror = true;
+    public static boolean hudOffhandMirror = false;
     public static int offhandX = -1, offhandY = -1;
     public static float offhandScale = 1.0f;
 
-    public static boolean healthIndicator = true, healthShowPercent = false, healthShowBg = false;
+    public static boolean healthIndicator = false, healthShowPercent = false, healthShowBg = false;
     public static int healthX = -1, healthY = -1, healthColor = 0xFF55FF55;
     public static float healthScale = 1.0f;
 
-    public static boolean hudSaturation = true, satShowMax = true, satShowBg = false, appleSkinPreview = true;
+    public static boolean hudSaturation = false, satShowMax = false, satShowBg = false, appleSkinPreview = false;
     public static int satX = -1, satY = -1, satColor = 0xFFFFD600;
     public static float satScale = 1.0f;
 
-    public static boolean entityHealthHud = true, showOtherPlayerTiers = true;
+    public static boolean entityHealthHud = false, showOtherPlayerTiers = false;
     public static String otherPlayerTier = "HT3";
     public static float entityHeartScale = 1.0f, entityHeartRange = 16.0f, entityHeartHeight = 0.55f;
     public static boolean macroRepeatActive = false;
@@ -194,31 +194,31 @@ public class SolsticeClientClient implements ClientModInitializer {
     private static long lastMacroSendMs = 0L;
     private static float prevCamYaw = 0f, prevCamPitch = 0f, blurVelX = 0f, blurVelY = 0f;
 
-    public static boolean compassHud = true;
+    public static boolean compassHud = false;
     public static int compassX = -1, compassY = 4;
     public static float compassScale = 1.0f;
 
-    public static boolean targetHudEnabled = true, targetHudBg = true;
+    public static boolean targetHudEnabled = false, targetHudBg = false;
     public static int targetX = -1, targetY = -1;
     public static float targetScale = 1.0f;
 
-    public static boolean potionHud = true, potionBg = true, potionIconOnly = false;
+    public static boolean potionHud = false, potionBg = false, potionIconOnly = false;
     public static int potionX = 6, potionY = 166, potionColor = 0xFFFFFFFF;
     public static float potionScale = 1.0f;
 
-    public static boolean armorHud = true, armorLowSound = true, armorVertical = false;
+    public static boolean armorHud = false, armorLowSound = false, armorVertical = false;
     public static int armorBgStyle = 1, armorDisplayMode = 0, armorX = -1, armorY = -1;
     public static float armorScale = 1.0f;
 
-    public static boolean keystrokesHud = true, keystrokesShowCps = true;
+    public static boolean keystrokesHud = false, keystrokesShowCps = false;
     public static int keystrokesX = -1, keystrokesY = 6, keystrokesBgMode = 1, keystrokesTextColor = 0xFFFFFFFF;
     public static float keystrokesScale = 1.0f;
 
-    public static boolean minimapEnabled = true, minimapShowCoords = true;
+    public static boolean minimapEnabled = false, minimapShowCoords = false;
     public static int minimapX = -1, minimapY = 76, minimapSize = 84;
     public static float minimapScale = 1.0f;
 
-    public static boolean waypointsEnabled = true, deathWaypointEnabled = true, waypointDistanceColors = true;
+    public static boolean waypointsEnabled = false, deathWaypointEnabled = false, waypointDistanceColors = false;
     public static final List<Waypoint> waypoints = new ArrayList<>();
     public static class Waypoint {
         public String name; public int x, y, z, color;

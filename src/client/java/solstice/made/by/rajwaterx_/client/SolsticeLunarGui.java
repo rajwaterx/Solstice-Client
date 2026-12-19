@@ -2,6 +2,7 @@ package solstice.made.by.rajwaterx_.client;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -19,6 +20,7 @@ public class SolsticeLunarGui extends Screen {
     private int topTab = 0; // 0=MODS, 1=THEME, 2=WAYPOINTS, 3=MACROS, 4=COSMETICS
     private int catFilter = 0; // 0=ALL, 1=PVP, 2=VISUALS, 3=HUD
     private String searchQuery = "";
+    private EditBox searchBox = null, macroEditBox = null;
     private boolean typingSearch = false;
     private int editingMacroIdx = -1;
     private ModCard openOptionsCard = null;
@@ -572,7 +574,7 @@ public class SolsticeLunarGui extends Screen {
             int gridY = areaY + 39, gridH = areaH - 39;
             g.enableScissor(areaX, gridY, areaX + areaW, gridY + gridH);
             List<ModCard> list = filteredCards();
-            int cols = 3, gap = 10, cw = (areaW - gap * (cols - 1)) / cols, ch = 72;
+            int cols = 3, gap = 13, cw = (areaW - gap * (cols - 1)) / cols, ch = 76;
             int rows = (int) Math.ceil(list.size() / (double) cols);
             double maxScroll = Math.max(0, rows * (ch + gap) - gridH);
             targetScrollY = Mth.clamp(targetScrollY, 0, maxScroll);
@@ -783,7 +785,7 @@ public class SolsticeLunarGui extends Screen {
         int tabW = Math.min(48, (pw - 112) / 6);
         for (int i = 0; i < 6; i++) {
             int tx = px + 76 + i * (tabW + 3);
-            if (mx >= tx && mx <= tx + tabW && my >= py + 5 && my <= py + 21) { topTab = i; typingSearch = false; editingMacroIdx = -1; scrollY = targetScrollY = 0; playUiClick(true); return true; }
+            if (mx >= tx && mx <= tx + tabW && my >= py + 5 && my <= py + 21) { topTab = i; typingSearch = false; editingMacroIdx = -1; scrollY = targetScrollY = 0; this.init(); playUiClick(true); return true; }
         }
 
         int sideW = 86;
@@ -812,14 +814,14 @@ public class SolsticeLunarGui extends Screen {
                     }
                 }
                 if (my >= areaY + 19 && my <= areaY + 35) {
-                    if (mx >= areaX + areaW - 50) { searchQuery = ""; typingSearch = false; }
+                    if (mx >= areaX + areaW - 50) { searchQuery = ""; if (searchBox != null) searchBox.setValue(""); }
                     else typingSearch = !typingSearch;
                     playUiClick(true); return true;
                 }
                 typingSearch = false;
                 int gridY = areaY + 39;
                 List<ModCard> list = filteredCards();
-                int cols = 3, gap = 10, cw = (areaW - gap * (cols - 1)) / cols, ch = 72;
+                int cols = 3, gap = 13, cw = (areaW - gap * (cols - 1)) / cols, ch = 76;
                 for (int i = 0; i < list.size(); i++) {
                     ModCard c = list.get(i);
                     int cx = areaX + (i % cols) * (cw + gap);
@@ -867,7 +869,7 @@ public class SolsticeLunarGui extends Screen {
                 }
             } else if (topTab == 3) {
                 if (my >= areaY + 2 && my <= areaY + 19) {
-                    if (mx <= areaX + 104) { customMacros.add("Macro #" + (customMacros.size() + 1)); editingMacroIdx = customMacros.size() - 1; playUiClick(true); }
+                    if (mx <= areaX + 104) { customMacros.add("Macro #" + (customMacros.size() + 1)); editingMacroIdx = customMacros.size() - 1; this.init(); playUiClick(true); }
                     else if (mx <= areaX + 224) { macroRepeatActive = !macroRepeatActive; playUiClick(macroRepeatActive); }
                     else { macroIntervalSec = macroIntervalSec >= 10.0f ? 1.5f : macroIntervalSec + 0.5f; playUiClick(true); }
                     return true;
@@ -877,7 +879,7 @@ public class SolsticeLunarGui extends Screen {
                     if (my >= my2 && my <= my2 + 19) {
                         if (mx >= areaX + areaW - 26 && customMacros.size() > 1) { customMacros.remove(i); editingMacroIdx = -1; playUiClick(false); return true; }
                         if (mx >= areaX + areaW - 82) { activeMacroSlot = i; sendChatMacro(customMacros.get(i)); playUiClick(true); this.onClose(); return true; }
-                        editingMacroIdx = i; activeMacroSlot = i; playUiClick(true); return true;
+                        editingMacroIdx = i; activeMacroSlot = i; this.init(); playUiClick(true); return true;
                     }
                 }
                 editingMacroIdx = -1;

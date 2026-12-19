@@ -2,13 +2,13 @@ package solstice.made.by.rajwaterx_.client;
 
 public class PvpState {
     // SWORD PVP MODULES (8 Modules)
-    public static boolean swordBetterHitReg = true, swordHitRegStats = true;
+    public static boolean swordBetterHitReg = false, swordHitRegStats = false;
     public static int swordHitWindowMs = 50;
-    public static boolean swordBetterSwings = true;
+    public static boolean swordBetterSwings = false;
     public static float swordSwingSpeed = 1.0f;
-    public static boolean swordShieldStun = true;
-    public static boolean swordCritTracker = true;
-    public static boolean swordSprintResetCue = true;
+    public static boolean swordShieldStun = false;
+    public static boolean swordCritTracker = false;
+    public static boolean swordSprintResetCue = false;
     public static boolean swordStrafeHud = false;
     public static boolean swordSweepColor = false;
     public static int swordSweepTint = 0x4400A8FF;
@@ -19,13 +19,13 @@ public class PvpState {
     public static long lastSwingMs = 0L, lastHitConfirmMs = 0L, shieldStunEndMs = 0L;
 
     // MACE PVP MODULES (8 Modules)
-    public static boolean maceSmashHud = true, maceCritChime = true;
+    public static boolean maceSmashHud = false, maceCritChime = false;
     public static float maceAlertHeight = 2.0f;
-    public static boolean maceWindChargeHud = true;
-    public static boolean maceVelocityPill = true;
-    public static boolean maceAirtimeCounter = true;
-    public static boolean maceBreachEstimator = true;
-    public static boolean maceLandingFlash = true;
+    public static boolean maceWindChargeHud = false;
+    public static boolean maceVelocityPill = false;
+    public static boolean maceAirtimeCounter = false;
+    public static boolean maceBreachEstimator = false;
+    public static boolean maceLandingFlash = false;
     public static boolean maceElytraSwapCue = false;
 
     // Live Mace Metrics
@@ -34,14 +34,14 @@ public class PvpState {
     public static long airStartMs = 0L;
 
     // CRYSTAL & ANCHOR PVP MODULES (8 Modules)
-    public static boolean cpvpSupplyBar = true;
-    public static boolean cpvpPearlTimer = true;
-    public static boolean cpvpAnchorChargeHud = true;
-    public static boolean cpvpTotemPopCounter = true;
-    public static boolean cpvpSafeRadiusHud = true;
-    public static boolean cpvpLowHpWarning = true;
-    public static boolean cpvpConsumableTimer = true;
-    public static boolean cpvpCleanExplosions = true;
+    public static boolean cpvpSupplyBar = false;
+    public static boolean cpvpPearlTimer = false;
+    public static boolean cpvpAnchorChargeHud = false;
+    public static boolean cpvpTotemPopCounter = false;
+    public static boolean cpvpSafeRadiusHud = false;
+    public static boolean cpvpLowHpWarning = false;
+    public static boolean cpvpConsumableTimer = false;
+    public static boolean cpvpCleanExplosions = false;
 
     // Live CPvP Metrics
     public static int sessionTotemPops = 0;
